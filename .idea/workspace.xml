@@ -4,15 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="2.4 Authorization tests">
-      <change afterPath="$PROJECT_DIR$/server/src/ws/hub.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/ws/ws.test.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/ws/wsRoutes.ts" afterDir="false" />
+    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="3.1 Authenticated WS endpoint">
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/server/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/auth/requireAuth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/auth/requireAuth.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/test/mockProvider.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/test/mockProvider.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/ws/ws.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/ws/ws.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/ws/wsRoutes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/ws/wsRoutes.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -64,7 +62,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="14681000" />
+      <workItem from="1796814923655" duration="15368000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -194,7 +192,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796830976773</updated>
     </task>
-    <option name="localTasksCounter" value="17" />
+    <task id="LOCAL-00017" summary="3.1 Authenticated WS endpoint">
+      <option name="closed" value="true" />
+      <created>1796832130144</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1796832130144</updated>
+    </task>
+    <option name="localTasksCounter" value="18" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -214,6 +220,7 @@
     <MESSAGE value="plan" />
     <MESSAGE value="2.3 Search and filters" />
     <MESSAGE value="2.4 Authorization tests" />
-    <option name="LAST_COMMIT_MESSAGE" value="2.4 Authorization tests" />
+    <MESSAGE value="3.1 Authenticated WS endpoint" />
+    <option name="LAST_COMMIT_MESSAGE" value="3.1 Authenticated WS endpoint" />
   </component>
 </project>

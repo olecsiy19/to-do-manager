@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import type Database from "better-sqlite3";
 import { buildApp } from "../app.js";
 import { fixedClock, type Clock } from "../clock.js";
-import type { AppConfig } from "../config.js";
+import { DEFAULT_NOTIFY_INTERVAL_MS, type AppConfig } from "../config.js";
 import { openDb } from "../db/db.js";
 
 // Local stand-in for Google and GitHub. Tests point the provider URLs at baseUrl,
@@ -209,6 +209,7 @@ export function buildTestApp(mock: MockProvider, options: { providersConfigured?
   const configured = options.providersConfigured ?? true;
   const config: AppConfig = {
     appUrl: TEST_APP_URL,
+    notifications: { intervalMs: DEFAULT_NOTIFY_INTERVAL_MS },
     google: {
       clientId: configured ? GOOGLE_CREDENTIALS.clientId : undefined,
       clientSecret: configured ? GOOGLE_CREDENTIALS.clientSecret : undefined,

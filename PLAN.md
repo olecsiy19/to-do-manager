@@ -112,7 +112,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - `/ws`, cookie and `Origin` check on upgrade, unauthenticated connections rejected
     - **Done when:** a connection without a valid session is closed.
 
-- [ ] **3.2 (L) Notification service** *(Plan Mode)*
+- [x] **3.2 (L) Notification service** *(Plan Mode)*
     - Overdue (not Done, due < today) and due soon (not Done, due within 0-3 days inclusive)
     - Initial batch on connect, periodic check (60 s), timer cleanup on disconnect, injected clock
     - **Done when:** a connected client receives a batch immediately and again after the interval.

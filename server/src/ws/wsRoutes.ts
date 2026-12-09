@@ -4,6 +4,7 @@ import type { WebSocket } from "@fastify/websocket";
 import type { Clock } from "../clock.js";
 import type { AppConfig } from "../config.js";
 import { UNAUTHORIZED_BODY, getRequestUser } from "../auth/requireAuth.js";
+import { createNotifier } from "./notifier.js";
 
 /** Largest incoming frame accepted from a client. Larger frames close the connection. */
 export const WS_MAX_PAYLOAD_BYTES = 4 * 1024;
@@ -48,9 +49,23 @@ export function wsRoutes(db: Database.Database, clock: Clock, config: AppConfig)
         hub.add(user.id, socket);
         hub.send(socket, { type: "connected", user: { id: user.id } });
 
-        const cleanup = () => hub.remove(user.id, socket);
+        const notifier = createNotifier({
+          db,
+          clock,
+          hub,
+          socket,
+          userId: user.id,
+          intervalMs: config.notifications.intervalMs,
+        });
+        const cleanup = () => {
+          notifier.stop();
+          hub.remove(user.id, socket);
+        };
         socket.on("close", cleanup);
         socket.on("error", cleanup);
+
+        // Initial notifications batch goes out after "connected".
+        notifier.start();
 
         socket.on("message", (data) => {
           try {

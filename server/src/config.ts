@@ -14,18 +14,26 @@ export interface GitHubProviderConfig extends Omit<OAuthProviderConfig, "userinf
   apiUrl: string;
 }
 
+export interface NotificationsConfig {
+  /** How often the WebSocket notifier re-checks due dates, in milliseconds. */
+  intervalMs: number;
+}
+
 export interface AppConfig {
   /** Public origin of the frontend (Vite dev server). Used for redirects. */
   appUrl: string;
   google: OAuthProviderConfig;
   github: GitHubProviderConfig;
+  notifications: NotificationsConfig;
 }
 
 export const DEFAULT_APP_URL = "http://localhost:5173";
+export const DEFAULT_NOTIFY_INTERVAL_MS = 60_000;
 
 /** Config with no env applied: Google and GitHub disabled, default provider URLs. */
 export const DEFAULT_CONFIG: AppConfig = {
   appUrl: DEFAULT_APP_URL,
+  notifications: { intervalMs: DEFAULT_NOTIFY_INTERVAL_MS },
   google: {
     authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
@@ -38,11 +46,18 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
 };
 
+/** Seconds from NOTIFY_INTERVAL_SECONDS. Unset, empty, non-numeric or <= 0 falls back to the default. */
+function notifyIntervalMs(raw: string | undefined): number {
+  const seconds = Number(raw);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : DEFAULT_NOTIFY_INTERVAL_MS;
+}
+
 /** Builds the AppConfig from an env-like record. Called from index.ts only. */
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   const d = DEFAULT_CONFIG;
   return {
     appUrl: env.APP_URL || d.appUrl,
+    notifications: { intervalMs: notifyIntervalMs(env.NOTIFY_INTERVAL_SECONDS) },
     google: {
       clientId: env.GOOGLE_CLIENT_ID || undefined,
       clientSecret: env.GOOGLE_CLIENT_SECRET || undefined,

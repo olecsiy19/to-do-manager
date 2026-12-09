@@ -209,6 +209,7 @@ describe("GET /ws: incoming messages", () => {
   it("replies bad_message to invalid JSON and keeps the socket open", async () => {
     const { ws, nextMessage } = await connect({ cookie: h.cookieA });
     await nextMessage(); // connected
+    await nextMessage(); // initial notifications batch
 
     ws.send("{not json");
     expect(await nextMessage()).toMatchObject({ type: "error", code: "bad_message" });
@@ -222,6 +223,7 @@ describe("GET /ws: incoming messages", () => {
   it("replies bad_message to an unknown message type and keeps the socket open", async () => {
     const { ws, nextMessage } = await connect({ cookie: h.cookieA });
     await nextMessage(); // connected
+    await nextMessage(); // initial notifications batch
 
     ws.send(JSON.stringify({ type: "does-not-exist" }));
     expect(await nextMessage()).toMatchObject({ type: "error", code: "bad_message" });
@@ -231,6 +233,7 @@ describe("GET /ws: incoming messages", () => {
   it("closes the socket when a frame exceeds 4 KB", async () => {
     const { ws, nextMessage } = await connect({ cookie: h.cookieA });
     await nextMessage(); // connected
+    await nextMessage(); // initial notifications batch
 
     const closed = new Promise<number>((resolve) => ws.once("close", (code) => resolve(code)));
     ws.send("x".repeat(5 * 1024));
