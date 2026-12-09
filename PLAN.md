@@ -36,10 +36,10 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## Preparation (before starting, no Claude needed)
 
-- [ ] Create an OAuth app in Google Cloud Console (consent screen, add yourself as a test user, redirect URI above)
-- [ ] Create an OAuth App on GitHub (callback above)
-- [ ] Put client id/secret into a local `.env` (do not commit it)
-- [ ] Create an empty GitLab repository
+- [x] Create an OAuth app in Google Cloud Console (consent screen, add yourself as a test user, redirect URI above)
+- [x] Create an OAuth App on GitHub (callback above)
+- [x] Put client id/secret into a local `.env` (do not commit it)
+- [x] Create an empty GitLab repository
 
 ---
 
