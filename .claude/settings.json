@@ -1,5 +1,5 @@
 {
   "permissions": {
-    "deny": ["Read(./.env)"]
+    "deny": ["Read(./.env)", "Read(./node_modules/**)", "Read(./package-lock.json)"]
   }
 }

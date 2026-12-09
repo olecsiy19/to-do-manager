@@ -45,7 +45,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## Stage 0. Foundation
 
-- [ ] **0.1 (S) Repo skeleton**
+- [x] **0.1 (S) Repo skeleton**
     - Workspaces, root scripts `dev`, `test`, `seed`, `lint`
     - Vite proxy (`/api`, `/auth`, `/ws` with `ws: true`)
     - `.env.example`: `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`, `APP_URL`, `PORT`, `DB_PATH`, `SESSION_SECRET`

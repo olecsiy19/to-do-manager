@@ -1,0 +1,17 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+// The browser only sees localhost:5173; Vite forwards API, auth and WS traffic to the server.
+const serverTarget = "http://localhost:3000";
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173,
+    proxy: {
+      "/api": { target: serverTarget, changeOrigin: true },
+      "/auth": { target: serverTarget, changeOrigin: true },
+      "/ws": { target: serverTarget.replace(/^http/, "ws"), ws: true, changeOrigin: true },
+    },
+  },
+});

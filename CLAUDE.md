@@ -31,3 +31,5 @@ For UI tasks read DESIGN.md first
   No arbitrary colors, no inline style={{}}, no new UI libraries.
 - Write tests together with each feature. Keep changes scoped to the task.
 - Work on one task per session; do not refactor unrelated files.
+- Never read package-lock.json, node_modules, dist, or *.db files.
+- Run commands with quiet output (npm install --silent, pipe long logs through `tail -30`).
