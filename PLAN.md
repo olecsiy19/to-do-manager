@@ -122,7 +122,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - The server really changes behavior: disabled types are not sent, acknowledged notifications are not repeated
     - **Done when:** message formats are final and ready for the README.
 
-- [ ] **3.4 (M) WS tests**
+- [x] **3.4 (M) WS tests**
     - In-memory WS client and fake clock: overdue, due soon, subscribe, ack, rejection of unauthenticated clients
     - **Done when:** tests are green.
 

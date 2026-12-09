@@ -4,12 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="3.2 Notification service">
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/services/notifications.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/services/notifications.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/ws/notifier.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/ws/notifier.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/ws/wsRoutes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/ws/wsRoutes.ts" afterDir="false" />
-    </list>
+    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="3.3 Client→server messages" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -60,7 +55,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="15840000" />
+      <workItem from="1796814923655" duration="16173000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -206,7 +201,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796832786136</updated>
     </task>
-    <option name="localTasksCounter" value="19" />
+    <task id="LOCAL-00019" summary="3.3 Client→server messages">
+      <option name="closed" value="true" />
+      <created>1796833398428</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1796833398428</updated>
+    </task>
+    <option name="localTasksCounter" value="20" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -228,6 +231,7 @@
     <MESSAGE value="2.4 Authorization tests" />
     <MESSAGE value="3.1 Authenticated WS endpoint" />
     <MESSAGE value="3.2 Notification service" />
-    <option name="LAST_COMMIT_MESSAGE" value="3.2 Notification service" />
+    <MESSAGE value="3.3 Client→server messages" />
+    <option name="LAST_COMMIT_MESSAGE" value="3.3 Client→server messages" />
   </component>
 </project>
