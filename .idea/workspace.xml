@@ -4,11 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="1.3 GitHub OAuth">
-      <change afterPath="$PROJECT_DIR$/server/src/auth/sso.test.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/test/mockProvider.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="1.4 Mock provider and tests" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -39,6 +35,11 @@
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -54,7 +55,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="8908000" />
+      <workItem from="1796814923655" duration="9306000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -128,7 +129,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796825166579</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="1.4 Mock provider and tests">
+      <option name="closed" value="true" />
+      <created>1796826124986</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1796826124986</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -143,6 +152,7 @@
     <MESSAGE value="plan" />
     <MESSAGE value="Google OAuth" />
     <MESSAGE value="1.3 GitHub OAuth" />
-    <option name="LAST_COMMIT_MESSAGE" value="1.3 GitHub OAuth" />
+    <MESSAGE value="1.4 Mock provider and tests" />
+    <option name="LAST_COMMIT_MESSAGE" value="1.4 Mock provider and tests" />
   </component>
 </project>
