@@ -88,7 +88,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## Stage 2. Lists and Tasks API
 
-- [ ] **2.1 (M) Lists CRUD**
+- [x] **2.1 (M) Lists CRUD**
     - `GET/POST /api/lists`, `PATCH/DELETE /api/lists/:id`, filtered by `user_id`, cascade delete
     - **Done when:** another user's list returns 404 and deleting a list deletes its tasks.
 
