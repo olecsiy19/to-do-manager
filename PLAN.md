@@ -108,7 +108,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## Stage 3. WebSocket
 
-- [ ] **3.1 (M) Authenticated WS endpoint**
+- [x] **3.1 (M) Authenticated WS endpoint**
     - `/ws`, cookie and `Origin` check on upgrade, unauthenticated connections rejected
     - **Done when:** a connection without a valid session is closed.
 

@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
+import websocket from "@fastify/websocket";
 import type Database from "better-sqlite3";
 import type { Clock } from "./clock.js";
 import { DEFAULT_CONFIG, type AppConfig } from "./config.js";
@@ -8,6 +9,8 @@ import { listRoutes } from "./routes/lists.js";
 import { taskRoutes } from "./routes/tasks.js";
 import { googleAuthRoutes } from "./auth/google.js";
 import { githubAuthRoutes } from "./auth/github.js";
+import { createWsHub } from "./ws/hub.js";
+import { WS_MAX_PAYLOAD_BYTES, wsRoutes } from "./ws/wsRoutes.js";
 
 export interface AppDeps {
   db: Database.Database;
@@ -24,6 +27,8 @@ export function buildApp({ db, clock, sessionSecret, config = DEFAULT_CONFIG }: 
 
   app.register(cookie, { secret: sessionSecret });
   app.decorateRequest("user", null);
+  app.decorate("wsHub", createWsHub());
+  app.register(websocket, { options: { maxPayload: WS_MAX_PAYLOAD_BYTES } });
 
   app.get("/api/health", async () => ({ status: "ok" }));
   app.register(authRoutes(db, clock), { prefix: "/api" });
@@ -31,6 +36,7 @@ export function buildApp({ db, clock, sessionSecret, config = DEFAULT_CONFIG }: 
   app.register(taskRoutes(db, clock), { prefix: "/api" });
   app.register(googleAuthRoutes(db, clock, config));
   app.register(githubAuthRoutes(db, clock, config));
+  app.register(wsRoutes(db, clock, config));
 
   return app;
 }
