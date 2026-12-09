@@ -68,7 +68,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## Stage 1. Authentication
 
-- [ ] **1.1 (M) Sessions and profile**
+- [x] **1.1 (M) Sessions and profile**
     - Session creation/validation, `requireAuth` middleware, `GET /api/me`, `POST /api/logout`
     - Profile upsert: provider, provider_user_id, email, display_name, avatar_url
     - **Done when:** with a valid cookie `/api/me` returns the profile; after logout it returns 401.
