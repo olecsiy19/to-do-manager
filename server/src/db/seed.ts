@@ -4,6 +4,24 @@ import { shiftDate, type Clock } from "../clock.js";
 export const DEMO_PROVIDER = "github";
 export const DEMO_PROVIDER_USER_ID = "demo";
 
+export type Provider = "google" | "github";
+
+/** Identifies an existing user by login provider and the provider's user id. */
+export interface SeedTarget {
+  provider: Provider;
+  providerUserId: string;
+}
+
+export class UserNotFoundError extends Error {
+  readonly target: SeedTarget;
+
+  constructor(target: SeedTarget) {
+    super(`user not found: ${target.provider} ${target.providerUserId}`);
+    this.name = "UserNotFoundError";
+    this.target = target;
+  }
+}
+
 type Status = "todo" | "in_progress" | "done";
 type Priority = "low" | "medium" | "high";
 
@@ -52,25 +70,22 @@ export interface SeedSummary {
 }
 
 /**
- * Replaces the demo user's data with the fixed demo dataset.
+ * Replaces the sample lists ("Work", "Personal", "Learning") of one user with the fixed dataset.
+ * - No target: seeds the demo user, creating it if missing.
+ * - Target: seeds that existing user. A missing user throws UserNotFoundError and nothing is written.
+ * Only lists with those names are deleted (cascade removes their tasks); other lists are untouched.
  * Idempotent: running it again yields the same row counts.
  */
-export function runSeed(db: Database.Database, clock: Clock): SeedSummary {
+export function runSeed(db: Database.Database, clock: Clock, target?: SeedTarget): SeedSummary {
   const now = clock.now().toISOString();
   const today = clock.todayUtc();
 
   const seedAll = db.transaction(() => {
-    const user = db
-      .prepare(
-        `INSERT INTO users (provider, provider_user_id, display_name, email, avatar_url, created_at)
-         VALUES (?, ?, 'Demo User', 'demo@example.com', NULL, ?)
-         ON CONFLICT (provider, provider_user_id) DO UPDATE SET display_name = excluded.display_name
-         RETURNING id`,
-      )
-      .get(DEMO_PROVIDER, DEMO_PROVIDER_USER_ID, now) as { id: number };
+    const user = target ? findUser(db, target) : upsertDemoUser(db, now);
 
     // Cascades to tasks.
-    db.prepare("DELETE FROM lists WHERE user_id = ?").run(user.id);
+    const deleteList = db.prepare("DELETE FROM lists WHERE user_id = ? AND name = ?");
+    for (const name of LISTS) deleteList.run(user.id, name);
 
     const insertList = db.prepare(
       "INSERT INTO lists (user_id, name, created_at) VALUES (?, ?, ?) RETURNING id",
@@ -102,6 +117,25 @@ export function runSeed(db: Database.Database, clock: Clock): SeedSummary {
   seedAll();
 
   return countRows(db);
+}
+
+function findUser(db: Database.Database, target: SeedTarget): { id: number } {
+  const row = db
+    .prepare("SELECT id FROM users WHERE provider = ? AND provider_user_id = ?")
+    .get(target.provider, target.providerUserId) as { id: number } | undefined;
+  if (!row) throw new UserNotFoundError(target);
+  return row;
+}
+
+function upsertDemoUser(db: Database.Database, now: string): { id: number } {
+  return db
+    .prepare(
+      `INSERT INTO users (provider, provider_user_id, display_name, email, avatar_url, created_at)
+       VALUES (?, ?, 'Demo User', 'demo@example.com', NULL, ?)
+       ON CONFLICT (provider, provider_user_id) DO UPDATE SET display_name = excluded.display_name
+       RETURNING id`,
+    )
+    .get(DEMO_PROVIDER, DEMO_PROVIDER_USER_ID, now) as { id: number };
 }
 
 /** Row counts for the whole database. */

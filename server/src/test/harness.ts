@@ -1,4 +1,4 @@
-import { afterEach, beforeEach } from "vitest";
+import { afterEach, beforeEach, expect } from "vitest";
 import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from "fastify";
 import type Database from "better-sqlite3";
 import { buildApp } from "../app.js";
@@ -34,6 +34,15 @@ export interface Harness {
     payload?: unknown,
   ): Promise<LightMyRequestResponse>;
   createList(cookie: string, name: string): Promise<ListJson>;
+}
+
+/** Asserts a 400 validation_error whose fields object has exactly these keys. */
+export function expectValidationFields(res: LightMyRequestResponse, keys: string[]) {
+  expect(res.statusCode).toBe(400);
+  const body = res.json();
+  expect(body.error.code).toBe("validation_error");
+  expect(body.error.message).toBe("Invalid input");
+  expect(Object.keys(body.error.fields).sort()).toEqual([...keys].sort());
 }
 
 /**

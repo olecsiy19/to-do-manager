@@ -5,18 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="plan">
-      <change afterPath="$PROJECT_DIR$/server/src/http/params.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/routes/tasks.test.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/routes/tasks.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/services/calendar.test.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/services/calendar.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/server/src/test/harness.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/server/data/app.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-shm" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/http/errors.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/http/errors.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/routes/lists.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/routes/lists.test.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/routes/lists.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/routes/lists.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/data/app.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-wal" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/db/db.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/db/db.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/db/db.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/db/db.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/db/seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/db/seed.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/routes/tasks.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/routes/tasks.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/routes/tasks.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/routes/tasks.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/src/test/harness.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/test/harness.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -68,7 +68,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="10560000" />
+      <workItem from="1796814923655" duration="12911000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -166,7 +166,23 @@
       <option name="project" value="LOCAL" />
       <updated>1796826647879</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="2.2 Tasks CRUD">
+      <option name="closed" value="true" />
+      <created>1796827617455</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1796827617455</updated>
+    </task>
+    <task id="LOCAL-00014" summary="plan">
+      <option name="closed" value="true" />
+      <created>1796827632079</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1796827632079</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -182,6 +198,7 @@
     <MESSAGE value="1.3 GitHub OAuth" />
     <MESSAGE value="1.4 Mock provider and tests" />
     <MESSAGE value="2.1 Mock provider and tests" />
+    <MESSAGE value="2.2 Tasks CRUD" />
     <MESSAGE value="plan" />
     <option name="LAST_COMMIT_MESSAGE" value="plan" />
   </component>

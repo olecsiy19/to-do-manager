@@ -1,7 +1,6 @@
 import { beforeEach, describe, it, expect } from "vitest";
-import type { LightMyRequestResponse } from "fastify";
 import type { Clock } from "../clock.js";
-import { NOW, useHarness } from "../test/harness.js";
+import { NOW, expectValidationFields, useHarness } from "../test/harness.js";
 
 const LATER = "2026-12-10T08:30:00.000Z";
 
@@ -34,15 +33,6 @@ async function createTask(cookie: string, listId: number, body: object): Promise
   const res = await h.call("POST", `/api/lists/${listId}/tasks`, cookie, body);
   expect(res.statusCode).toBe(201);
   return res.json<TaskJson>();
-}
-
-/** Asserts a 400 validation_error whose fields object has exactly these keys. */
-function expectValidationFields(res: LightMyRequestResponse, keys: string[]) {
-  expect(res.statusCode).toBe(400);
-  const body = res.json();
-  expect(body.error.code).toBe("validation_error");
-  expect(body.error.message).toBe("Invalid input");
-  expect(Object.keys(body.error.fields).sort()).toEqual([...keys].sort());
 }
 
 function taskRow(id: number) {

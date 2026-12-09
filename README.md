@@ -15,10 +15,19 @@ cp .env.example .env   # fill in values (never commit .env)
 |---|---|
 | `npm run dev` | Starts the server (port 3000) and the client (port 5173) |
 | `npm test` | Runs Vitest in every workspace |
-| `npm run seed` | Seeds demo data (not implemented yet) |
+| `npm run seed` | Seeds sample data (see Seeding below) |
 | `npm run lint` | Type-checks every workspace |
 
 Open http://localhost:5173. The Vite dev server proxies `/api`, `/auth` and `/ws` to `localhost:3000`.
+
+## Seeding
+
+`npm run seed` fills the database with sample lists (`Work`, `Personal`, `Learning`) and tasks. It is idempotent: each run deletes only the target user's lists with those exact names (their tasks go with them, via cascade) and recreates them. Other lists of that user are kept.
+
+- **Demo user:** `npm run seed` seeds the demo user (`github` / `demo`), creating it if needed.
+- **Real user:** `npm run seed -- --provider github --id 19575226` (or `--provider google`). `--id` is the provider's user id. The user must have logged in once via the app; the seed never creates real users. If the user is not found, it prints `User not found. Log in once via the app, then re-run` and exits with code 1.
+
+The database is `server/data/app.db` by default; set `DB_PATH` to use another file.
 
 ## Layout
 

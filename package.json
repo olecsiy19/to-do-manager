@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "npm run dev -w server & npm run dev -w client && wait",
     "test": "npm test --workspaces --if-present",
-    "seed": "npm run seed -w server",
+    "seed": "npm run seed -w server --",
     "lint": "npm run lint --workspaces --if-present"
   },
   "devDependencies": {

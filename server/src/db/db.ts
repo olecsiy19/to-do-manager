@@ -15,6 +15,8 @@ export function openDb(path: string): Database.Database {
   }
 
   const db = new Database(path);
+  // SQLite's lower() only folds ASCII; this lets search match Cyrillic and other scripts too.
+  db.function("lower_u", { deterministic: true }, (s: unknown) => (s == null ? "" : String(s).toLowerCase()));
   db.pragma("foreign_keys = ON");
   db.pragma("journal_mode = WAL");
   db.exec(readFileSync(SCHEMA_PATH, "utf8"));

@@ -6,6 +6,7 @@ import { createRequireAuth } from "../auth/requireAuth.js";
 import { sendNotFound, sendValidationError } from "../http/errors.js";
 import { positiveId } from "../http/params.js";
 import { isCalendarDate } from "../services/calendar.js";
+import { TASK_COLUMNS, buildTaskQuery } from "../services/taskQuery.js";
 
 export const TASK_STATUSES = ["todo", "in_progress", "done"] as const;
 export const TASK_PRIORITIES = ["low", "medium", "high"] as const;
@@ -64,21 +65,24 @@ const EMPTY_PATCH_ERROR = new z.ZodError([
   { code: "custom", path: [], input: {}, message: "At least one field must be provided" },
 ]);
 
-// Shared SELECT: camelCase aliases map straight onto TaskDto.
-const TASK_COLUMNS = `id, list_id AS listId, title, description, status, priority,
-  due_date AS dueDate, created_at AS createdAt, updated_at AS updatedAt`;
+// Query params are all optional. strictObject rejects unknown keys, like the body schemas.
+const DueField = z.enum(["all", "overdue", "today", "next7"], "Due must be all, overdue, today or next7");
+const TaskFilterQuery = z.strictObject({
+  q: z
+    .string()
+    .optional()
+    .transform((s) => s?.trim() || undefined),
+  status: StatusField.optional(),
+  priority: PriorityField.optional(),
+  due: DueField.default("all"),
+});
+const TaskListQuery = TaskFilterQuery.extend({ listId: positiveId.optional() });
 
 export function taskRoutes(db: Database.Database, clock: Clock): FastifyPluginAsync {
   const requireAuth = createRequireAuth(db, clock);
 
   const listOwned = db.prepare<[number, number], { id: number }>(
     "SELECT id FROM lists WHERE id = ? AND user_id = ?",
-  );
-  // Due-dated tasks first (ascending), then undated; ties by id.
-  const selectListTasks = db.prepare<[number, number], TaskDto>(
-    `SELECT ${TASK_COLUMNS} FROM tasks
-     WHERE list_id = ? AND user_id = ?
-     ORDER BY due_date IS NULL, due_date ASC, id ASC`,
   );
   const selectOwnedTask = db.prepare<[number, number], TaskDto>(
     `SELECT ${TASK_COLUMNS} FROM tasks WHERE id = ? AND user_id = ?`,
@@ -118,6 +122,12 @@ export function taskRoutes(db: Database.Database, clock: Clock): FastifyPluginAs
     },
   );
 
+  // Every task query goes through buildTaskQuery, which always filters by user_id.
+  const runTaskQuery = (userId: number, filters: z.infer<typeof TaskListQuery>): TaskDto[] => {
+    const { sql, params } = buildTaskQuery(userId, filters, clock.todayUtc());
+    return db.prepare<(string | number)[], TaskDto>(sql).all(...params);
+  };
+
   return async (app) => {
     app.get<{ Params: { listId: string } }>(
       "/lists/:listId/tasks",
@@ -125,13 +135,27 @@ export function taskRoutes(db: Database.Database, clock: Clock): FastifyPluginAs
       async (request, reply) => {
         const params = ListIdParams.safeParse(request.params);
         if (!params.success) return sendValidationError(reply, params.error);
+        const query = TaskFilterQuery.safeParse(request.query);
+        if (!query.success) return sendValidationError(reply, query.error);
 
         const userId = request.user!.id;
         if (!listOwned.get(params.data.listId, userId)) return sendNotFound(reply, LIST_NOT_FOUND);
 
-        return selectListTasks.all(params.data.listId, userId);
+        return runTaskQuery(userId, { ...query.data, listId: params.data.listId });
       },
     );
+
+    // All of the user's tasks across lists; listId optionally narrows to one list they own.
+    app.get("/tasks", { preHandler: requireAuth }, async (request, reply) => {
+      const query = TaskListQuery.safeParse(request.query);
+      if (!query.success) return sendValidationError(reply, query.error);
+
+      const userId = request.user!.id;
+      const { listId } = query.data;
+      if (listId !== undefined && !listOwned.get(listId, userId)) return sendNotFound(reply, LIST_NOT_FOUND);
+
+      return runTaskQuery(userId, query.data);
+    });
 
     app.post<{ Params: { listId: string } }>(
       "/lists/:listId/tasks",

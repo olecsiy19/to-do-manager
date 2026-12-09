@@ -98,7 +98,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - zod validation, 400 errors with `fields`
     - **Done when:** invalid input returns a clear error.
 
-- [ ] **2.3 (M) Search and filters**
+- [x] **2.3 (M) Search and filters**
     - Query params: `q` (title + description), `status`, `priority`, `due` = overdue | today | next7 | all
     - **Done when:** filter combinations work, verified by tests with a fixed clock.
 
