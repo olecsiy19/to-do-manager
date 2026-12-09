@@ -5,6 +5,7 @@ import type { Clock } from "../clock.js";
 import type { AppConfig } from "../config.js";
 import { UNAUTHORIZED_BODY, getRequestUser } from "../auth/requireAuth.js";
 import { createNotifier } from "./notifier.js";
+import { parseClientMessage } from "./messages.js";
 
 /** Largest incoming frame accepted from a client. Larger frames close the connection. */
 export const WS_MAX_PAYLOAD_BYTES = 4 * 1024;
@@ -68,23 +69,35 @@ export function wsRoutes(db: Database.Database, clock: Clock, config: AppConfig)
         notifier.start();
 
         socket.on("message", (data) => {
-          try {
-            JSON.parse(data.toString());
-          } catch {
+          const parsed = parseClientMessage(data.toString());
+          if (!parsed.ok) {
+            // field is undefined for bad_message, so JSON.stringify omits it.
             hub.send(socket, {
               type: "error",
-              code: "bad_message",
-              message: "Message is not valid JSON",
+              code: parsed.code,
+              message: parsed.message,
+              field: parsed.field,
             });
             return;
           }
-          // No client message types are implemented yet (subscribe/ack come in task 3.3),
-          // so every valid JSON message is an unknown type for now.
-          hub.send(socket, {
-            type: "error",
-            code: "bad_message",
-            message: "Unknown message type",
-          });
+
+          const msg = parsed.message;
+          if (msg.type === "subscribe") {
+            const prefs = notifier.setPreferences({
+              types: msg.types,
+              intervalMs: msg.intervalSec === undefined ? undefined : msg.intervalSec * 1000,
+            });
+            hub.send(socket, {
+              type: "subscribed",
+              types: prefs.types,
+              intervalSec: prefs.intervalMs / 1000,
+            });
+            notifier.sendBatch();
+            return;
+          }
+
+          notifier.ack(msg.ids);
+          hub.send(socket, { type: "acked", ids: msg.ids });
         });
       },
     );

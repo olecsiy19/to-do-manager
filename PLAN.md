@@ -117,7 +117,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Initial batch on connect, periodic check (60 s), timer cleanup on disconnect, injected clock
     - **Done when:** a connected client receives a batch immediately and again after the interval.
 
-- [ ] **3.3 (M) Client→server messages**
+- [x] **3.3 (M) Client→server messages**
     - `subscribe` (`{type:"subscribe", types:[...], intervalSec}`) and `ack` (`{type:"ack", ids:[...]}`)
     - The server really changes behavior: disabled types are not sent, acknowledged notifications are not repeated
     - **Done when:** message formats are final and ready for the README.

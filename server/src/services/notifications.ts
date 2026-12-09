@@ -49,9 +49,9 @@ export function computeNotifications(
   userId: number,
   { types = ALL_TYPES }: NotificationOptions = {},
 ): Notification[] {
+  if (types.length === 0) return [];
   const wantOverdue = types.includes("overdue");
   const wantSoon = types.includes("due_soon");
-  if (!wantOverdue && !wantSoon) return [];
 
   const today = clock.todayUtc();
   const soonEnd = shiftDate(today, DUE_SOON_DAYS);
