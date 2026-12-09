@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildApp } from "./app.js";
 import { systemClock } from "./clock.js";
+import { loadConfig } from "./config.js";
 import { openDb } from "./db/db.js";
 
 // Load the repo-root .env (if present). Variables already set in the shell win.
@@ -17,7 +18,8 @@ if (!sessionSecret) {
 }
 
 const db = openDb(process.env.DB_PATH ?? "./data/app.db");
-const app = buildApp({ db, clock: systemClock, sessionSecret });
+const config = loadConfig(process.env);
+const app = buildApp({ db, clock: systemClock, sessionSecret, config });
 
 app.listen({ port, host: "127.0.0.1" }).then(() => {
   console.log(`server listening on http://localhost:${port}`);

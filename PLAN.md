@@ -73,7 +73,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Profile upsert: provider, provider_user_id, email, display_name, avatar_url
     - **Done when:** with a valid cookie `/api/me` returns the profile; after logout it returns 401.
 
-- [ ] **1.2 (M) Google OAuth (OIDC)**
+- [x] **1.2 (M) Google OAuth (OIDC)**
     - `/auth/google`, `/auth/google/callback`, `state` stored in a cookie, code exchange, profile fetch
     - **Done when:** a real Google login creates a user and a session and redirects to `/`.
 
