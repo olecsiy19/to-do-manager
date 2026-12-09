@@ -92,7 +92,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - `GET/POST /api/lists`, `PATCH/DELETE /api/lists/:id`, filtered by `user_id`, cascade delete
     - **Done when:** another user's list returns 404 and deleting a list deletes its tasks.
 
-- [ ] **2.2 (M) Tasks CRUD**
+- [x] **2.2 (M) Tasks CRUD**
     - Fields: title, description, status (todo / in_progress / done), due_date, priority (low / medium / high)
     - Create in a chosen list, edit any field, delete, quick status change
     - zod validation, 400 errors with `fields`
