@@ -4,12 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="Google OAuth">
-      <change beforePath="$PROJECT_DIR$/PLAN.md" beforeDir="false" afterPath="$PROJECT_DIR$/PLAN.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/data/app.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-shm" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/auth/oauth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/auth/oauth.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/config.ts" afterDir="false" />
+    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="1.3 GitHub OAuth">
+      <change afterPath="$PROJECT_DIR$/server/src/auth/sso.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/server/src/test/mockProvider.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -56,7 +54,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="7999000" />
+      <workItem from="1796814923655" duration="8908000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -122,7 +120,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796824623598</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="1.3 GitHub OAuth">
+      <option name="closed" value="true" />
+      <created>1796825166579</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1796825166579</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -136,6 +142,7 @@
     <MESSAGE value="1.1 Sessions and profile" />
     <MESSAGE value="plan" />
     <MESSAGE value="Google OAuth" />
-    <option name="LAST_COMMIT_MESSAGE" value="Google OAuth" />
+    <MESSAGE value="1.3 GitHub OAuth" />
+    <option name="LAST_COMMIT_MESSAGE" value="1.3 GitHub OAuth" />
   </component>
 </project>

@@ -81,7 +81,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - `/auth/github`, `/auth/github/callback`, `state`; if the email is private, call `/user/emails`
     - **Done when:** a real GitHub login works and logging in again does not duplicate the user.
 
-- [ ] **1.4 (M) Mock provider and tests**
+- [x] **1.4 (M) Mock provider and tests**
     - Provider URLs come from env; tests plug in a mock provider
     - Tests for the SSO success path (Google and GitHub); an invalid `state` is rejected
     - **Done when:** `npm test -w server` is green.
