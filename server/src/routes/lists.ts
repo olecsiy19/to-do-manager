@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Clock } from "../clock.js";
 import { createRequireAuth } from "../auth/requireAuth.js";
 import { sendNotFound, sendValidationError } from "../http/errors.js";
+import { positiveId } from "../http/params.js";
 
 export interface ListDto {
   id: number;
@@ -14,13 +15,7 @@ export interface ListDto {
 
 const LIST_NOT_FOUND = "List not found";
 
-const IdParams = z.object({
-  id: z
-    .string()
-    .regex(/^[1-9]\d*$/, "id must be a positive integer")
-    .transform(Number)
-    .refine(Number.isSafeInteger, "id must be a positive integer"),
-});
+const IdParams = z.object({ id: positiveId });
 
 const ListBody = z.object({
   name: z

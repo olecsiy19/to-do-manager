@@ -5,6 +5,11 @@ import type { z } from "zod";
 export function sendValidationError(reply: FastifyReply, error: z.ZodError) {
   const fields: Record<string, string> = {};
   for (const issue of error.issues) {
+    // Strict objects report unknown keys at the object level; key each one by its name.
+    if (issue.code === "unrecognized_keys") {
+      for (const key of issue.keys) fields[key] ??= "Unknown field";
+      continue;
+    }
     const key = issue.path.length > 0 ? issue.path.map(String).join(".") : "body";
     fields[key] ??= issue.message;
   }
