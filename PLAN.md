@@ -102,7 +102,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Query params: `q` (title + description), `status`, `priority`, `due` = overdue | today | next7 | all
     - **Done when:** filter combinations work, verified by tests with a fixed clock.
 
-- [ ] **2.4 (M) Authorization tests**
+- [x] **2.4 (M) Authorization tests**
     - Create a list and a task; user B cannot see or modify user A's data on any endpoint
     - **Done when:** tests are green.
 

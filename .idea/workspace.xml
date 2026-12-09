@@ -4,20 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="plan">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/data/app.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-shm" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/data/app.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-wal" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/seed.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/db/db.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/db/db.test.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/db/db.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/db/db.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/db/seed.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/db/seed.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/routes/tasks.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/routes/tasks.test.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/routes/tasks.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/routes/tasks.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/src/test/harness.ts" beforeDir="false" afterPath="$PROJECT_DIR$/server/src/test/harness.ts" afterDir="false" />
-    </list>
+    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="2.3 Search and filters" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -68,7 +55,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="12911000" />
+      <workItem from="1796814923655" duration="13297000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -182,7 +169,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796827632079</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="2.3 Search and filters">
+      <option name="closed" value="true" />
+      <created>1796830624663</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1796830624663</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -200,6 +195,7 @@
     <MESSAGE value="2.1 Mock provider and tests" />
     <MESSAGE value="2.2 Tasks CRUD" />
     <MESSAGE value="plan" />
-    <option name="LAST_COMMIT_MESSAGE" value="plan" />
+    <MESSAGE value="2.3 Search and filters" />
+    <option name="LAST_COMMIT_MESSAGE" value="2.3 Search and filters" />
   </component>
 </project>
