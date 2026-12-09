@@ -77,7 +77,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - `/auth/google`, `/auth/google/callback`, `state` stored in a cookie, code exchange, profile fetch
     - **Done when:** a real Google login creates a user and a session and redirects to `/`.
 
-- [ ] **1.3 (M) GitHub OAuth**
+- [x] **1.3 (M) GitHub OAuth**
     - `/auth/github`, `/auth/github/callback`, `state`; if the email is private, call `/user/emails`
     - **Done when:** a real GitHub login works and logging in again does not duplicate the user.
 
@@ -171,7 +171,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Dockerfile/docker-compose, or a README note that it was skipped
 
 - [ ] **5.4 (S) Final pass**
-    - Walk through the acceptance checklist below, fix what you find, push to GitLab
+    - Walk through the acceptance checklist below, fix what you find
 
 ## Acceptance checklist
 

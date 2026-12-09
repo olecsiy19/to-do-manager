@@ -5,7 +5,7 @@ import type { Clock } from "../clock.js";
 import { createSession, setSessionCookie } from "./sessions.js";
 import { upsertUser, type UpsertUserInput } from "./users.js";
 
-// Shared OAuth helpers (used by Google now, GitHub in task 1.3).
+// Shared OAuth helpers (used by the Google and GitHub routes).
 
 export const STATE_COOKIE = "oauth_state";
 export const STATE_TTL_SECONDS = 10 * 60;

@@ -5,6 +5,7 @@ import type { Clock } from "./clock.js";
 import { DEFAULT_CONFIG, type AppConfig } from "./config.js";
 import { authRoutes } from "./routes/auth.js";
 import { googleAuthRoutes } from "./auth/google.js";
+import { githubAuthRoutes } from "./auth/github.js";
 
 export interface AppDeps {
   db: Database.Database;
@@ -25,6 +26,7 @@ export function buildApp({ db, clock, sessionSecret, config = DEFAULT_CONFIG }: 
   app.get("/api/health", async () => ({ status: "ok" }));
   app.register(authRoutes(db, clock), { prefix: "/api" });
   app.register(googleAuthRoutes(db, clock, config));
+  app.register(githubAuthRoutes(db, clock, config));
 
   return app;
 }
