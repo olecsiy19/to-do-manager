@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { Route, Routes } from "react-router-dom";
+import { Styleguide } from "@/pages/Styleguide";
 
-// Skeleton only: checks that a request goes through the Vite proxy to the server.
 export function App() {
   const [status, setStatus] = useState("checking...");
 
+  // Skeleton only: checks that a request goes through the Vite proxy to the server.
   useEffect(() => {
     fetch("/api/health")
       .then((res) => res.json())
@@ -11,5 +13,10 @@ export function App() {
       .catch(() => setStatus("unreachable"));
   }, []);
 
-  return <p>API health: {status}</p>;
+  return (
+    <Routes>
+      <Route path="/_styleguide" element={<Styleguide />} />
+      <Route path="*" element={<p className="p-6">API health: {status}</p>} />
+    </Routes>
+  );
 }

@@ -57,7 +57,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - `seed.ts`: demo user, 3 lists, ~15 tasks (overdue, today, +2 days, +5 days, Done)
     - **Done when:** running `npm run seed` twice does not duplicate data.
 
-- [ ] **0.3 (M) Design system**
+- [x] **0.3 (M) Design system**
     - `shadcn init`, components: button, input, textarea, select, dialog, sheet, dropdown-menu, badge, skeleton, sonner, tooltip, label
     - `DESIGN.md`, theme in `index.css`, `/_styleguide` page with hover/focus states and status/priority badges
     - **Done when:** the styleguide looks consistent; it is the reference for all UI tasks.
