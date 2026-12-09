@@ -52,7 +52,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - `.gitignore`, `server/src/clock.ts`, README skeleton
     - **Done when:** `npm run dev` starts the server (`GET /api/health`) and the client, and a client request goes through the proxy.
 
-- [ ] **0.2 (M) Database and seed**
+- [x] **0.2 (M) Database and seed**
     - `schema.sql`: `users` (UNIQUE provider + provider_user_id), `sessions`, `lists`, `tasks` (`ON DELETE CASCADE`, `PRAGMA foreign_keys=ON`), indexes on `user_id`, `list_id`, `due_date`
     - `seed.ts`: demo user, 3 lists, ~15 tasks (overdue, today, +2 days, +5 days, Done)
     - **Done when:** running `npm run seed` twice does not duplicate data.
@@ -62,7 +62,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - `DESIGN.md`, theme in `index.css`, `/_styleguide` page with hover/focus states and status/priority badges
     - **Done when:** the styleguide looks consistent; it is the reference for all UI tasks.
 
-- [ ] **0.4 (S) CLAUDE.md**
+- [x] **0.4 (S) CLAUDE.md**
     - Stack, structure, commands, rules (auth, dates, errors, WS, UI), reference to `DESIGN.md`
     - **Done when:** a fresh Haiku session that reads CLAUDE.md asks no questions about the stack.
 
