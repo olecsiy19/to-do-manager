@@ -4,20 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="4.3 Task list">
-      <change afterPath="$PROJECT_DIR$/client/src/components/DeleteTaskDialog.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/client/src/components/TaskFormDialog.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/client/src/lib/taskValidation.test.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/client/src/lib/taskValidation.ts" afterDir="false" />
+    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="4.4 Task form">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PLAN.md" beforeDir="false" afterPath="$PROJECT_DIR$/PLAN.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/client/src/api/tasks.ts" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/api/tasks.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/client/src/components/TaskRow.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/components/TaskRow.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/client/src/hooks/useTasks.ts" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/hooks/useTasks.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/client/src/lib/dates.ts" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/lib/dates.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/client/src/pages/ListPage.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/pages/ListPage.test.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/client/src/pages/ListPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/pages/ListPage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/server/data/app.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-wal" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -69,7 +59,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="22471000" />
+      <workItem from="1796814923655" duration="23231000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -263,7 +253,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796898129089</updated>
     </task>
-    <option name="localTasksCounter" value="25" />
+    <task id="LOCAL-00025" summary="4.4 Task form">
+      <option name="closed" value="true" />
+      <created>1796898996727</created>
+      <option name="number" value="00025" />
+      <option name="presentableId" value="LOCAL-00025" />
+      <option name="project" value="LOCAL" />
+      <updated>1796898996727</updated>
+    </task>
+    <option name="localTasksCounter" value="26" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -291,6 +289,7 @@
     <MESSAGE value="Plan" />
     <MESSAGE value="4.2 layout and lists" />
     <MESSAGE value="4.3 Task list" />
-    <option name="LAST_COMMIT_MESSAGE" value="4.3 Task list" />
+    <MESSAGE value="4.4 Task form" />
+    <option name="LAST_COMMIT_MESSAGE" value="4.4 Task form" />
   </component>
 </project>

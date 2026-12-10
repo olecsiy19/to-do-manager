@@ -10,8 +10,25 @@ export interface TaskInput {
   dueDate: string | null;
 }
 
-export function fetchTasks(listId: number): Promise<Task[]> {
-  return request<Task[]>(`/api/lists/${listId}/tasks`);
+/** Search and filter state for one list. "all" and an empty q mean "no filter". */
+export interface TaskFilters {
+  q: string;
+  status: TaskStatus | "all";
+  priority: TaskPriority | "all";
+  due: "all" | "overdue" | "today" | "next7";
+}
+
+/** Only non-default filters are sent, so an unfiltered list uses the plain URL. */
+export function fetchTasks(listId: number, filters: TaskFilters): Promise<Task[]> {
+  const params = new URLSearchParams();
+  const q = filters.q.trim();
+  if (q) params.set("q", q);
+  if (filters.status !== "all") params.set("status", filters.status);
+  if (filters.priority !== "all") params.set("priority", filters.priority);
+  if (filters.due !== "all") params.set("due", filters.due);
+
+  const query = params.toString();
+  return request<Task[]>(`/api/lists/${listId}/tasks${query ? `?${query}` : ""}`);
 }
 
 export function createTask(listId: number, input: TaskInput): Promise<Task> {

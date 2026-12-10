@@ -144,7 +144,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Create/edit dialog, client-side validation (title required, date format), delete
     - **Done when:** validation errors appear next to the fields.
 
-- [ ] **4.5 (S) Search and filters**
+- [x] **4.5 (S) Search and filters**
     - Search input, status/priority/due filters, "no results" empty state
     - **Done when:** filters combine correctly.
 

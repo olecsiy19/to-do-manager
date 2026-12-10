@@ -1,11 +1,12 @@
-import { useState, type ReactNode } from "react";
-import { CircleAlert, ListChecks, ListTodo, Plus, SearchX } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useMemo, useState, type ReactNode } from "react";
+import { CircleAlert, ListChecks, Plus, Search, SearchX } from "lucide-react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ApiError } from "@/api/client";
 import type { List, Task } from "@/api/types";
 import { DeleteTaskDialog } from "@/components/DeleteTaskDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { ListsLoadError } from "@/components/ListsLoadError";
+import { TaskFilters } from "@/components/TaskFilters";
 import { TaskFormDialog, type TaskFormTarget } from "@/components/TaskFormDialog";
 import { TaskRow } from "@/components/TaskRow";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useLists } from "@/hooks/useLists";
 import { useTasks, useUpdateTaskStatus } from "@/hooks/useTasks";
 import { todayUtc } from "@/lib/dates";
+import {
+  DEFAULT_FILTERS,
+  hasActiveFilters,
+  parseFilters,
+  serializeFilters,
+} from "@/lib/taskFilters";
+import { cn } from "@/lib/utils";
 
 const POSITIVE_INTEGER = /^[1-9]\d*$/;
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
@@ -50,11 +58,19 @@ export function ListPage() {
 
   if (!list) return <ListNotFound />;
 
-  return <ListContent list={list} />;
+  // Keyed by list, so the search box and the dialogs start fresh on every list.
+  return <ListContent key={list.id} list={list} />;
 }
 
 function ListContent({ list }: { list: List }) {
-  const tasks = useTasks(list.id);
+  // Search and filters live in the URL, so a refresh keeps them.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
+  const filtersActive = hasActiveFilters(filters);
+  // Bumped on "Clear filters" so the search box empties even when the URL already had no text.
+  const [resetToken, setResetToken] = useState(0);
+
+  const tasks = useTasks(list.id, filters);
   const updateStatus = useUpdateTaskStatus(list.id);
   const today = todayUtc();
   // One create/edit dialog and one delete dialog for the whole page, not one per row.
@@ -63,6 +79,16 @@ function ListContent({ list }: { list: List }) {
   const [formTarget, setFormTarget] = useState<TaskFormTarget>({ mode: "create", listId: list.id });
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
+
+  // Replace, not push: Back should not step through every filter change.
+  function writeFilters(next: typeof filters) {
+    setSearchParams(serializeFilters(next), { replace: true });
+  }
+
+  function clearFilters() {
+    setSearchParams(serializeFilters(DEFAULT_FILTERS), { replace: true });
+    setResetToken((token) => token + 1);
+  }
 
   function openCreate() {
     setFormTarget({ mode: "create", listId: list.id });
@@ -108,7 +134,20 @@ function ListContent({ list }: { list: List }) {
       />
     );
   } else if (tasks.data.length === 0) {
-    body = (
+    // With filters on, "no tasks" would be misleading: the list may have tasks that
+    // don't match. Decide by the filters, not by the result length.
+    body = filtersActive ? (
+      <EmptyState
+        icon={Search}
+        title="No matching tasks"
+        hint="Try a different search or clear the filters"
+        action={
+          <Button variant="outline" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        }
+      />
+    ) : (
       <EmptyState
         icon={ListChecks}
         title="No tasks yet"
@@ -123,7 +162,10 @@ function ListContent({ list }: { list: List }) {
     );
   } else {
     body = (
-      <ul className="flex flex-col gap-3">
+      // Dimmed while a new filter loads and the previous rows are still shown.
+      <ul
+        className={cn("flex flex-col gap-3", tasks.isFetching && tasks.isPlaceholderData && "opacity-70")}
+      >
         {tasks.data.map((task) => (
           <TaskRow
             key={task.id}
@@ -147,7 +189,9 @@ function ListContent({ list }: { list: List }) {
           <h1 className="min-w-0 text-2xl font-semibold break-words text-foreground">{list.name}</h1>
           {count === undefined ? null : (
             <p className="text-sm text-muted-foreground">
-              {count} {count === 1 ? "task" : "tasks"}
+              {filtersActive
+                ? `${count} of ${list.taskCount} tasks`
+                : `${count} ${count === 1 ? "task" : "tasks"}`}
             </p>
           )}
         </div>
@@ -156,6 +200,12 @@ function ListContent({ list }: { list: List }) {
           New task
         </Button>
       </header>
+      <TaskFilters
+        filters={filters}
+        onChange={writeFilters}
+        onClear={clearFilters}
+        resetToken={resetToken}
+      />
       {body}
 
       <TaskFormDialog open={formOpen} onOpenChange={setFormOpen} target={formTarget} />
