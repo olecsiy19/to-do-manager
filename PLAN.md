@@ -128,7 +128,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## Stage 4. Frontend
 
-- [ ] **4.1 (M) Foundation and login**
+- [x] **4.1 (M) Foundation and login**
     - API client, TanStack Query, login screen ("Continue with Google" / "Continue with GitHub"), protected routes, login persists across refresh, logout
     - **Done when:** the user stays logged in after a page refresh.
 
