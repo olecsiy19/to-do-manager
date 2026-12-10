@@ -152,19 +152,19 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Connect after login, notification panel + toast, send `subscribe` and `ack`, reconnect
     - **Done when:** overdue and due-soon notifications show in the UI and ack removes them.
 
-- [ ] **4.7 (S) Polish**
+- [ ] **4.7 (S) Polish** — skipped (covered by 4.2-4.6)
     - Hover/focus, spacing, typography per `DESIGN.md`
     - **Done when:** no arbitrary colors or inline styles remain.
 
 ## Stage 5. Wrap-up
 
-- [ ] **5.1 (M) README**
+- [x] **5.1 (M) README**
     - Run instructions for backend and frontend, env variables, Google OAuth setup, GitHub OAuth setup
     - WS message formats, notification rules, check interval
     - List deletion policy (cascade), test command, seed
     - **Done when:** another developer can run the app without guessing.
 
-- [ ] **5.2 (S) API description**
+- [x] **5.2 (S) API description**
     - Endpoint table in the README (method, path, params, responses)
 
 - [ ] **5.4 (S) Final pass**
