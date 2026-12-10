@@ -5,6 +5,8 @@ import type { List } from "@/api/types";
 import { DeleteListDialog } from "@/components/DeleteListDialog";
 import { ListFormDialog, type ListFormTarget } from "@/components/ListFormDialog";
 import { ListsSidebar } from "@/components/ListsSidebar";
+import { NotificationBell } from "@/components/NotificationBell";
+import { NotificationsPanel } from "@/components/NotificationsPanel";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -108,29 +110,32 @@ export function AppShell() {
             <span className="truncate text-lg font-semibold text-foreground">To-Do Manager</span>
           </div>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={buttonVariants({
-                variant: "ghost",
-                className: "h-auto gap-2 rounded-full py-1 pr-3 pl-1",
-              })}
-            >
-              <UserAvatar name={user.displayName} src={user.avatarUrl} />
-              <span className="max-w-40 truncate text-sm font-medium text-foreground">
-                {user.displayName}
-              </span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem disabled={logout.isPending} onClick={() => logout.mutate()}>
-                <LogOut aria-hidden="true" />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex shrink-0 items-center gap-2">
+            <NotificationBell />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={buttonVariants({
+                  variant: "ghost",
+                  className: "h-auto gap-2 rounded-full py-1 pr-3 pl-1",
+                })}
+              >
+                <UserAvatar name={user.displayName} src={user.avatarUrl} />
+                <span className="max-w-40 truncate text-sm font-medium text-foreground">
+                  {user.displayName}
+                </span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem disabled={logout.isPending} onClick={() => logout.mutate()}>
+                  <LogOut aria-hidden="true" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
 
         <div className="flex min-h-0 flex-1">
@@ -149,6 +154,8 @@ export function AppShell() {
           <SheetTitle className="sr-only">Lists</SheetTitle>
           <ListsSidebar {...sidebarHandlers} onNavigate={closeSheet} />
         </SheetContent>
+
+        <NotificationsPanel />
 
         <ListFormDialog
           open={formOpen}

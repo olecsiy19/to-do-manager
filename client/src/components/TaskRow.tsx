@@ -29,7 +29,7 @@ const STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
 ];
 
 // Tones per DESIGN.md. Color is never the only signal: each label has text and an icon.
-const DUE_TONE_CLASSES: Record<DueTone, string> = {
+export const DUE_TONE_CLASSES: Record<DueTone, string> = {
   overdue: "font-medium text-destructive",
   today: "font-medium text-amber-800",
   soon: "text-amber-800",

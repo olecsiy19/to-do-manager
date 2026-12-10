@@ -97,3 +97,18 @@ export function dueLabel(dueDate: string | null, status: TaskStatus, today: stri
   if (diff <= SOON_WITHIN_DAYS) return { text: `Due in ${diff} days`, tone: "soon" };
   return { text: formatDueDate(dueDate), tone: "normal" };
 }
+
+/**
+ * Label and tone for a notification's `daysUntilDue` (negative overdue, 0 today). Works on
+ * the number the server sends, so no date string is parsed.
+ */
+export function dueLabelFromDays(daysUntilDue: number): DueLabel {
+  if (daysUntilDue < 0) {
+    const late = -daysUntilDue;
+    return { text: `Overdue by ${late} ${late === 1 ? "day" : "days"}`, tone: "overdue" };
+  }
+  if (daysUntilDue === 0) return { text: "Due today", tone: "today" };
+  if (daysUntilDue === 1) return { text: "Due tomorrow", tone: "soon" };
+  const tone: DueTone = daysUntilDue <= SOON_WITHIN_DAYS ? "soon" : "normal";
+  return { text: `Due in ${daysUntilDue} days`, tone };
+}

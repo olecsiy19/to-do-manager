@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { dueLabel, formatDueDate, parseYmd, todayUtc } from "@/lib/dates";
+import { dueLabel, dueLabelFromDays, formatDueDate, parseYmd, todayUtc } from "@/lib/dates";
+
+describe("dueLabelFromDays", () => {
+  it("describes overdue, today, tomorrow and the next few days", () => {
+    expect(dueLabelFromDays(-2)).toEqual({ text: "Overdue by 2 days", tone: "overdue" });
+    expect(dueLabelFromDays(-1)).toEqual({ text: "Overdue by 1 day", tone: "overdue" });
+    expect(dueLabelFromDays(0)).toEqual({ text: "Due today", tone: "today" });
+    expect(dueLabelFromDays(1)).toEqual({ text: "Due tomorrow", tone: "soon" });
+    expect(dueLabelFromDays(3)).toEqual({ text: "Due in 3 days", tone: "soon" });
+    expect(dueLabelFromDays(5)).toEqual({ text: "Due in 5 days", tone: "normal" });
+  });
+});
 
 describe("todayUtc", () => {
   it("uses the UTC calendar day, not the local one", () => {

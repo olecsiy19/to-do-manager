@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { ApiError } from "@/api/client";
 import { createList, deleteList, fetchLists, renameList } from "@/api/lists";
 import type { List } from "@/api/types";
+import { useNotificationsRefresh } from "@/lib/NotificationsProvider";
 
 export const LISTS_QUERY_KEY = ["lists"] as const;
 
@@ -49,10 +50,13 @@ export function useRenameList() {
 
 export function useDeleteList() {
   const queryClient = useQueryClient();
+  const refreshNotifications = useNotificationsRefresh();
   return useMutation<void, ApiError, number>({
     mutationFn: deleteList,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: LISTS_QUERY_KEY });
+      // Deleting a list also deletes its tasks, so the bell may change.
+      refreshNotifications();
       toast.success("List deleted");
     },
     onError: async (error) => {

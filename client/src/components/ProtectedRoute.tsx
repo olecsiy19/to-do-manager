@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/hooks/useAuth";
+import { NotificationsProvider } from "@/lib/NotificationsProvider";
 
 function FullPageSkeleton() {
   return (
@@ -48,16 +49,24 @@ function ServerUnreachable({ onRetry, retrying }: { onRetry: () => void; retryin
   );
 }
 
-/** Renders child routes only for a signed-in user. Everyone else goes to /login. */
+/**
+ * Renders child routes only for a signed-in user. Everyone else goes to /login. The
+ * notifications socket lives here, so it is open only while signed in.
+ */
 export function ProtectedRoute() {
   const me = useMe();
 
   if (me.isPending) return <FullPageSkeleton />;
-  if (me.isError) {
+  // A failed refetch keeps the user it had: only show the unreachable screen when there is no user yet.
+  if (me.isError && me.data === undefined) {
     return <ServerUnreachable onRetry={() => void me.refetch()} retrying={me.isFetching} />;
   }
   if (!me.data) return <Navigate to="/login" replace />;
-  return <Outlet />;
+  return (
+    <NotificationsProvider>
+      <Outlet />
+    </NotificationsProvider>
+  );
 }
 
 /** For /login: signed-in users are sent to / instead of seeing the login page. */

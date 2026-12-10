@@ -19,6 +19,7 @@ import {
 } from "@/api/tasks";
 import type { Task, TaskStatus } from "@/api/types";
 import { LISTS_QUERY_KEY } from "@/hooks/useLists";
+import { useNotificationsRefresh } from "@/lib/NotificationsProvider";
 
 /**
  * Prefix of every tasks query for one list, one entry per filter state. Use it to
@@ -56,10 +57,12 @@ function refreshAfterChange(queryClient: QueryClient, listId: number) {
 
 export function useCreateTask(listId: number) {
   const queryClient = useQueryClient();
+  const refreshNotifications = useNotificationsRefresh();
   return useMutation<Task, ApiError, TaskInput>({
     mutationFn: (input) => createTask(listId, input),
     onSuccess: async () => {
       await refreshAfterChange(queryClient, listId);
+      refreshNotifications();
       toast.success("Task created");
     },
     onError: reportError,
@@ -68,10 +71,12 @@ export function useCreateTask(listId: number) {
 
 export function useUpdateTask(listId: number) {
   const queryClient = useQueryClient();
+  const refreshNotifications = useNotificationsRefresh();
   return useMutation<Task, ApiError, { id: number; patch: Partial<TaskInput> }>({
     mutationFn: ({ id, patch }) => updateTask(id, patch),
     onSuccess: async () => {
       await refreshAfterChange(queryClient, listId);
+      refreshNotifications();
       toast.success("Task updated");
     },
     onError: async (error) => {
@@ -88,10 +93,12 @@ export function useUpdateTask(listId: number) {
 
 export function useDeleteTask(listId: number) {
   const queryClient = useQueryClient();
+  const refreshNotifications = useNotificationsRefresh();
   return useMutation<void, ApiError, number>({
     mutationFn: deleteTask,
     onSuccess: async () => {
       await refreshAfterChange(queryClient, listId);
+      refreshNotifications();
       toast.success("Task deleted");
     },
     onError: async (error) => {
@@ -125,10 +132,12 @@ function withStatus(tasks: Task[] | undefined, id: number, status: TaskStatus): 
  */
 export function useUpdateTaskStatus(listId: number) {
   const queryClient = useQueryClient();
+  const refreshNotifications = useNotificationsRefresh();
   const key = tasksQueryKey(listId);
 
   return useMutation<Task, ApiError, StatusVariables, StatusContext>({
     mutationFn: ({ id, status }) => updateTaskStatus(id, status),
+    onSuccess: () => refreshNotifications(),
     onMutate: async ({ id, status }) => {
       // Stop an in-flight refetch from overwriting the optimistic value.
       await queryClient.cancelQueries({ queryKey: key });

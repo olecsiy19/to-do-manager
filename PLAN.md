@@ -148,7 +148,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Search input, status/priority/due filters, "no results" empty state
     - **Done when:** filters combine correctly.
 
-- [ ] **4.6 (M) WS client and notifications**
+- [x] **4.6 (M) WS client and notifications**
     - Connect after login, notification panel + toast, send `subscribe` and `ack`, reconnect
     - **Done when:** overdue and due-soon notifications show in the UI and ack removes them.
 
