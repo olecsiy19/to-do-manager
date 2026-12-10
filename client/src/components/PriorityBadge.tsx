@@ -1,6 +1,7 @@
+import type { TaskPriority } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 
-export type TaskPriority = "low" | "medium" | "high";
+export type { TaskPriority };
 
 // Colors per DESIGN.md. See StatusBadge for why "!" is used.
 const PRIORITY_STYLES: Record<TaskPriority, { label: string; tone: string }> = {

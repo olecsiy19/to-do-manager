@@ -136,7 +136,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Sidebar with lists (create, rename, delete with confirmation); below 768px the sidebar becomes a Sheet
     - **Done when:** responsive behavior is checked manually.
 
-- [ ] **4.3 (M) Task list**
+- [x] **4.3 (M) Task list**
     - Quick status change, skeleton loading state, empty state for a list with no tasks
     - **Done when:** status changes without a page reload.
 

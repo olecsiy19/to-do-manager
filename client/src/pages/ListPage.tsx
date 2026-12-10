@@ -1,16 +1,39 @@
-import { ListTodo, SearchX } from "lucide-react";
+import type { ReactNode } from "react";
+import { CircleAlert, ListChecks, ListTodo, SearchX } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ApiError } from "@/api/client";
+import type { List } from "@/api/types";
 import { EmptyState } from "@/components/EmptyState";
 import { ListsLoadError } from "@/components/ListsLoadError";
+import { TaskRow } from "@/components/TaskRow";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLists } from "@/hooks/useLists";
+import { useTasks, useUpdateTaskStatus } from "@/hooks/useTasks";
+import { todayUtc } from "@/lib/dates";
 
 const POSITIVE_INTEGER = /^[1-9]\d*$/;
+const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
-/** Main area on "/lists/:listId". Tasks are added in a later task. */
+function ListNotFound() {
+  const navigate = useNavigate();
+  return (
+    <EmptyState
+      icon={SearchX}
+      title="List not found"
+      hint="It may have been deleted."
+      action={
+        <Button variant="outline" onClick={() => navigate("/")}>
+          Go to all lists
+        </Button>
+      }
+    />
+  );
+}
+
+/** Main area on "/lists/:listId". Shows the list's tasks and lets the user change their status. */
 export function ListPage() {
   const { listId = "" } = useParams();
-  const navigate = useNavigate();
   const lists = useLists();
 
   // Wait for the lists before deciding the id is unknown, so a refresh never flashes "not found".
@@ -23,29 +46,80 @@ export function ListPage() {
     ? (lists.data ?? []).find((item) => item.id === Number(listId))
     : undefined;
 
-  if (!list) {
-    return (
+  if (!list) return <ListNotFound />;
+
+  return <ListContent list={list} />;
+}
+
+function ListContent({ list }: { list: List }) {
+  const tasks = useTasks(list.id);
+  const updateStatus = useUpdateTaskStatus(list.id);
+  const today = todayUtc();
+
+  // The list was deleted or belongs to someone else since the lists were loaded.
+  if (tasks.error instanceof ApiError && tasks.error.status === 404) return <ListNotFound />;
+
+  let body: ReactNode;
+  if (tasks.isPending) {
+    body = (
+      <ul role="status" aria-label="Loading tasks" className="flex flex-col gap-3">
+        {SKELETON_ROWS.map((row) => (
+          <li key={row} className="flex flex-col gap-3 rounded-lg border border-border p-4">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-5 w-32" />
+          </li>
+        ))}
+      </ul>
+    );
+  } else if (tasks.isError) {
+    body = (
       <EmptyState
-        icon={SearchX}
-        title="List not found"
-        hint="It may have been deleted."
+        icon={CircleAlert}
+        title="Couldn't load tasks"
+        hint="Check your connection, then try again."
         action={
-          <Button variant="outline" onClick={() => navigate("/")}>
-            Go to all lists
+          <Button variant="outline" onClick={() => void tasks.refetch()} disabled={tasks.isFetching}>
+            Retry
           </Button>
         }
       />
     );
+  } else if (tasks.data.length === 0) {
+    body = (
+      <EmptyState
+        icon={ListChecks}
+        title="No tasks yet"
+        hint="Tasks you add to this list will appear here"
+      />
+    );
+  } else {
+    body = (
+      <ul className="flex flex-col gap-3">
+        {tasks.data.map((task) => (
+          <TaskRow
+            key={task.id}
+            task={task}
+            today={today}
+            onStatusChange={(status) => updateStatus.mutate({ id: task.id, status })}
+          />
+        ))}
+      </ul>
+    );
   }
+
+  const count = tasks.data?.length;
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="min-w-0 text-2xl font-semibold break-words text-foreground">{list.name}</h1>
-      <EmptyState
-        icon={ListTodo}
-        title="Tasks will appear here"
-        hint="Tasks you add to this list will show up here."
-      />
+      <header className="flex flex-col gap-1">
+        <h1 className="min-w-0 text-2xl font-semibold break-words text-foreground">{list.name}</h1>
+        {count === undefined ? null : (
+          <p className="text-sm text-muted-foreground">
+            {count} {count === 1 ? "task" : "tasks"}
+          </p>
+        )}
+      </header>
+      {body}
     </div>
   );
 }

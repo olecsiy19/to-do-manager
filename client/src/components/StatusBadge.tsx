@@ -1,6 +1,7 @@
+import type { TaskStatus } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 
-export type TaskStatus = "todo" | "in_progress" | "done";
+export type { TaskStatus };
 
 // Colors per DESIGN.md. The "!" modifier is needed because the outline variant
 // would otherwise keep its own text color (cn does not merge conflicting classes).
