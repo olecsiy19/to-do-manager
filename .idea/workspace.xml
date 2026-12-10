@@ -4,7 +4,29 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="3.3 Client→server messages" />
+    <list default="true" id="23972c86-df86-49d2-ad04-4593d1bbd4bf" name="Changes" comment="3.4 ws tests and acceptance">
+      <change afterPath="$PROJECT_DIR$/client/src/App.test.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/api/auth.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/api/client.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/api/client.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/api/types.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/components/ProtectedRoute.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/components/icons/GitHubIcon.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/components/icons/GoogleIcon.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/hooks/useAuth.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/lib/queryClient.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/pages/AppShell.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/pages/Login.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/src/test/setup.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/client/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/client/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/client/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/client/src/main.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/client/src/main.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/client/vite.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/client/vite.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/data/app.db-shm" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-shm" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/server/data/app.db-wal" beforeDir="false" afterPath="$PROJECT_DIR$/server/data/app.db-wal" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -55,7 +77,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1796814922573</updated>
-      <workItem from="1796814923655" duration="16173000" />
+      <workItem from="1796814923655" duration="20184000" />
     </task>
     <task id="LOCAL-00001" summary="setup">
       <option name="closed" value="true" />
@@ -209,7 +231,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796833398428</updated>
     </task>
-    <option name="localTasksCounter" value="20" />
+    <task id="LOCAL-00020" summary="3.4 ws tests and acceptance">
+      <option name="closed" value="true" />
+      <created>1796833845970</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1796833845970</updated>
+    </task>
+    <option name="localTasksCounter" value="21" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -232,6 +262,7 @@
     <MESSAGE value="3.1 Authenticated WS endpoint" />
     <MESSAGE value="3.2 Notification service" />
     <MESSAGE value="3.3 Client→server messages" />
-    <option name="LAST_COMMIT_MESSAGE" value="3.3 Client→server messages" />
+    <MESSAGE value="3.4 ws tests and acceptance" />
+    <option name="LAST_COMMIT_MESSAGE" value="3.4 ws tests and acceptance" />
   </component>
 </project>

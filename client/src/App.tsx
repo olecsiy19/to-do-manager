@@ -1,22 +1,20 @@
-import { useEffect, useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { GuestRoute, ProtectedRoute } from "@/components/ProtectedRoute";
+import { AppShell } from "@/pages/AppShell";
+import { Login } from "@/pages/Login";
 import { Styleguide } from "@/pages/Styleguide";
 
 export function App() {
-  const [status, setStatus] = useState("checking...");
-
-  // Skeleton only: checks that a request goes through the Vite proxy to the server.
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => res.json())
-      .then((body: { status: string }) => setStatus(body.status))
-      .catch(() => setStatus("unreachable"));
-  }, []);
-
   return (
     <Routes>
       <Route path="/_styleguide" element={<Styleguide />} />
-      <Route path="*" element={<p className="p-6">API health: {status}</p>} />
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<AppShell />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
