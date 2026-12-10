@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
@@ -211,6 +211,63 @@ describe("NotificationsProvider: acking", () => {
     const chunkSizes = sentOfType(ws, "ack").map((message) => (message as { ids: string[] }).ids.length);
     expect(chunkSizes).toEqual([100, 50]);
     expect(api().unreadCount).toBe(0);
+  });
+});
+
+describe("NotificationsProvider: pending acks", () => {
+  it("keeps an ack in localStorage until the server confirms it with acked", () => {
+    renderProvider();
+    const ws = connect();
+    deliver(ws, batch(item("o1"), item("o2")));
+
+    act(() => api().ackIds(["o1"]));
+    expect(JSON.parse(localStorage.getItem("notifications.pendingAcks") ?? "[]")).toEqual(["o1"]);
+
+    deliver(ws, { type: "acked", ids: ["o1"] });
+    expect(JSON.parse(localStorage.getItem("notifications.pendingAcks") ?? "[]")).toEqual([]);
+  });
+
+  it("an ack clicked while the socket is down is sent on the next connect", () => {
+    renderProvider();
+    const first = connect();
+    deliver(first, batch(item("o1"), item("o2")));
+    act(() => first.emitClose());
+
+    act(() => api().ackIds(["o1"]));
+    act(() => vi.advanceTimersByTime(1000));
+    const second = connect(FakeWebSocket.latest());
+
+    expect(sentOfType(second, "ack")).toEqual([{ type: "ack", ids: ["o1"] }]);
+  });
+
+  it("an ack survives a page refresh: the new page sends it on connect", () => {
+    renderProvider();
+    const first = connect();
+    deliver(first, batch(item("o1"), item("o2")));
+    act(() => first.emitClose());
+    act(() => api().ackIds(["o1"]));
+    cleanup();
+
+    renderProvider();
+    const reloaded = connect(FakeWebSocket.latest());
+
+    expect(sentOfType(reloaded, "ack")).toEqual([{ type: "ack", ids: ["o1"] }]);
+  });
+
+  it("after a refresh, the first batch does not show an item acked before the refresh", () => {
+    renderProvider();
+    const first = connect();
+    deliver(first, batch(item("o1"), item("o2")));
+    act(() => api().ackIds(["o1"]));
+    act(() => first.emitClose());
+    cleanup();
+
+    renderProvider();
+    const reloaded = connect(FakeWebSocket.latest());
+    // The server sends its batch before it has read the ack, so it still contains o1.
+    deliver(reloaded, batch(item("o1"), item("o2")));
+
+    expect(api().items.map((entry) => entry.id)).toEqual(["o2"]);
   });
 });
 

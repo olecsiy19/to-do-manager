@@ -202,6 +202,29 @@ describe("computeNotifications: rules", () => {
 
     expect(compute(h.userAId)[0].id).toBe(`due_soon:${taskId}:${day(1)}`);
   });
+
+  it("hides a notification only when an ack has the same task, type and due date", () => {
+    const taskId = insertA("acked", day(-1));
+    insertA("not acked", day(-1));
+    h.db
+      .prepare(
+        "INSERT INTO notification_acks (user_id, task_id, type, due_date, acked_at) VALUES (?, ?, 'overdue', ?, ?)",
+      )
+      .run(h.userAId, taskId, day(-1), NOW);
+
+    expect(titles(compute(h.userAId))).toEqual(["not acked"]);
+
+    // An ack of another type for the same task and date does not hide the overdue item.
+    h.db
+      .prepare("DELETE FROM notification_acks WHERE task_id = ?")
+      .run(taskId);
+    h.db
+      .prepare(
+        "INSERT INTO notification_acks (user_id, task_id, type, due_date, acked_at) VALUES (?, ?, 'due_soon', ?, ?)",
+      )
+      .run(h.userAId, taskId, day(-1), NOW);
+    expect(titles(compute(h.userAId)).sort()).toEqual(["acked", "not acked"]);
+  });
 });
 
 // ---------------------------------------------------------------------------

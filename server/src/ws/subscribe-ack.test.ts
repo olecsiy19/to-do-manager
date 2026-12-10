@@ -13,6 +13,7 @@ import type { WsHub } from "./hub.js";
 // clearInterval are faked, so socket I/O and vi.getTimerCount() reflect the notifier.
 
 const DEFAULT_INTERVAL_MS = DEFAULT_CONFIG.notifications.intervalMs;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const TODAY = "2026-12-09";
 const day = (offset: number) => shiftDate(TODAY, offset);
 
@@ -49,6 +50,14 @@ function insertTask(
 
 const insertA = (title: string, due: string | null) =>
   insertTask(h.db, { listId: listA, userId: h.userAId, title, due });
+
+/** Rows of notification_acks, as [taskId, type, dueDate], sorted for stable comparison. */
+function ackRows(): Array<[number, string, string]> {
+  const rows = h.db
+    .prepare("SELECT task_id AS taskId, type, due_date AS dueDate FROM notification_acks ORDER BY task_id, type, due_date")
+    .all() as Array<{ taskId: number; type: string; dueDate: string }>;
+  return rows.map((r) => [r.taskId, r.type, r.dueDate]);
+}
 
 function url(): string {
   const { port } = h.app.server.address() as AddressInfo;
@@ -276,9 +285,14 @@ describe("ack", () => {
       type: "acked",
       ids: [lateId],
     });
+    expect(await send(ws, nextMessage, { type: "ack", ids: [lateId] })).toEqual({
+      type: "acked",
+      ids: [lateId],
+    });
 
     await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
     expect(titles((await nextBatch(nextMessage)).items)).toEqual(["soon"]);
+    expect(ackRows()).toHaveLength(1);
   });
 
   it("accepts an id that matches the format but is not a current notification, and changes nothing", async () => {
@@ -307,42 +321,158 @@ describe("ack", () => {
     ]);
   });
 
-  it("prunes an acked id once its task is done, so reopening the task notifies again", async () => {
+  it("the ack persists while the task is done and after it is reopened with the same due date", async () => {
     const taskId = insertA("late", day(-1));
     const id = `overdue:${taskId}:${day(-1)}`;
     const { ws, nextMessage } = await openWithInitial();
     await send(ws, nextMessage, { type: "ack", ids: [id] });
 
-    await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS); // acked and still present: no batch
+    await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
     await expectNoBatch(ws, nextMessage);
 
     h.db.prepare("UPDATE tasks SET status = 'done' WHERE id = ?").run(taskId);
-    await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS); // tick prunes the id; nothing to send
+    await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
     await expectNoBatch(ws, nextMessage);
 
     h.db.prepare("UPDATE tasks SET status = 'todo' WHERE id = ?").run(taskId);
     await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
-    expect((await nextBatch(nextMessage)).items.map((n) => n.id)).toEqual([id]);
+    await expectNoBatch(ws, nextMessage);
+    expect(ackRows()).toEqual([[taskId, "overdue", day(-1)]]);
   });
 
-  it("caps the acked set at 1000 by dropping the oldest, so the oldest id notifies again", async () => {
-    const oldestId = `overdue:${insertA("late", day(-1))}:${day(-1)}`;
+  it("storing a new ack removes this task's older acks (other due date or type)", async () => {
+    const taskId = insertA("moving", day(-1));
+    const { ws, nextMessage } = await openWithInitial();
+    await send(ws, nextMessage, { type: "ack", ids: [`overdue:${taskId}:${day(-1)}`] });
+    expect(ackRows()).toEqual([[taskId, "overdue", day(-1)]]);
+
+    h.db.prepare("UPDATE tasks SET due_date = ? WHERE id = ?").run(day(-2), taskId);
+    await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
+    await nextBatch(nextMessage);
+    await send(ws, nextMessage, { type: "ack", ids: [`overdue:${taskId}:${day(-2)}`] });
+
+    expect(ackRows()).toEqual([[taskId, "overdue", day(-2)]]);
+  });
+});
+
+describe("ack persistence", () => {
+  let listB: number;
+
+  beforeEach(() => {
+    listB = Number(
+      h.db.prepare("INSERT INTO lists (user_id, name, created_at) VALUES (?, ?, ?)").run(h.userBId, "Home", NOW)
+        .lastInsertRowid,
+    );
+  });
+
+  it("an ack survives a reconnect: the acked item is not in the new connection's initial batch", async () => {
+    const lateId = `overdue:${insertA("late", day(-1))}:${day(-1)}`;
+    insertA("soon", day(1));
+    const first = await openWithInitial();
+    await send(first.ws, first.nextMessage, { type: "ack", ids: [lateId] });
+    await closeSocket(first.ws);
+
+    const second = await openWithInitial();
+
+    expect(titles(second.initial.items)).toEqual(["soon"]);
+  });
+
+  it("an ack survives subscribe and periodic ticks on a new connection", async () => {
+    const lateId = `overdue:${insertA("late", day(-1))}:${day(-1)}`;
+    insertA("soon", day(1));
+    const first = await openWithInitial();
+    await send(first.ws, first.nextMessage, { type: "ack", ids: [lateId] });
+    await closeSocket(first.ws);
+
+    const second = await openWithInitial();
+    await send(second.ws, second.nextMessage, { type: "subscribe", types: ["overdue", "due_soon"] });
+    expect(titles((await nextBatch(second.nextMessage)).items)).toEqual(["soon"]);
+
+    await send(second.ws, second.nextMessage, { type: "subscribe", intervalSec: 5 });
+    await nextBatch(second.nextMessage);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(titles((await nextBatch(second.nextMessage)).items)).toEqual(["soon"]);
+  });
+
+  it("after a reconnect, changing the due date makes the task notify again with the new id", async () => {
+    const taskId = insertA("moving", day(-1));
+    const first = await openWithInitial();
+    await send(first.ws, first.nextMessage, { type: "ack", ids: [`overdue:${taskId}:${day(-1)}`] });
+    await closeSocket(first.ws);
+
+    h.db.prepare("UPDATE tasks SET due_date = ? WHERE id = ?").run(day(-2), taskId);
+    const second = await openWithInitial();
+
+    expect(second.initial.items.map((n) => n.id)).toEqual([`overdue:${taskId}:${day(-2)}`]);
+  });
+
+  it("a task acked as due_soon notifies again as overdue once the clock is four days later", async () => {
+    const taskId = insertA("soon", day(1));
+    const soonId = `due_soon:${taskId}:${day(1)}`;
+    const { ws, nextMessage, initial } = await openWithInitial();
+    expect(initial.items.map((n) => n.id)).toEqual([soonId]);
+    await send(ws, nextMessage, { type: "ack", ids: [soonId] });
+
+    state.now = new Date(Date.parse(NOW) + 4 * DAY_MS);
+    await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
+    const next = await nextBatch(nextMessage);
+
+    expect(next.items).toEqual([
+      expect.objectContaining({ id: `overdue:${taskId}:${day(1)}`, type: "overdue", daysUntilDue: -3 }),
+    ]);
+  });
+
+  it("ignores ids for another user's task, a missing task, a stale due date, or a wrong type", async () => {
+    const lateTask = insertA("late", day(-1));
+    const otherTask = insertTask(h.db, { listId: listB, userId: h.userBId, title: "b late", due: day(-1) });
     const { ws, nextMessage } = await openWithInitial();
 
-    await send(ws, nextMessage, { type: "ack", ids: [oldestId] });
-    // 1000 more ids that are not current notifications: 1001 in total, so the oldest is dropped.
-    for (let chunk = 0; chunk < 10; chunk++) {
-      const ids = Array.from({ length: 100 }, (_, i) => `overdue:${900_000 + chunk * 100 + i}:2026-01-01`);
-      await send(ws, nextMessage, { type: "ack", ids });
-    }
+    const bogus = [
+      `overdue:${otherTask}:${day(-1)}`,
+      `overdue:999999:${day(-1)}`,
+      `overdue:${lateTask}:${day(-2)}`,
+      `due_soon:${lateTask}:${day(-1)}`,
+    ];
+    expect(await send(ws, nextMessage, { type: "ack", ids: bogus })).toEqual({ type: "acked", ids: bogus });
 
-    await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
-    expect((await nextBatch(nextMessage)).items.map((n) => n.id)).toEqual([oldestId]);
+    expect(ackRows()).toEqual([]);
+  });
+
+  it("a wrong-type ack does not remove a valid ack of the same task", async () => {
+    const taskId = insertA("late", day(-1));
+    const { ws, nextMessage } = await openWithInitial();
+    await send(ws, nextMessage, { type: "ack", ids: [`overdue:${taskId}:${day(-1)}`] });
+
+    await send(ws, nextMessage, { type: "ack", ids: [`due_soon:${taskId}:${day(-1)}`] });
+
+    expect(ackRows()).toEqual([[taskId, "overdue", day(-1)]]);
+  });
+
+  it("deleting a task removes its ack rows", async () => {
+    const taskId = insertA("late", day(-1));
+    const { ws, nextMessage } = await openWithInitial();
+    await send(ws, nextMessage, { type: "ack", ids: [`overdue:${taskId}:${day(-1)}`] });
+    expect(ackRows()).toHaveLength(1);
+
+    h.db.prepare("DELETE FROM tasks WHERE id = ?").run(taskId);
+
+    expect(ackRows()).toEqual([]);
+  });
+
+  it("deleting the user removes its ack rows", async () => {
+    const taskId = insertA("late", day(-1));
+    const { ws, nextMessage } = await openWithInitial();
+    await send(ws, nextMessage, { type: "ack", ids: [`overdue:${taskId}:${day(-1)}`] });
+    expect(ackRows()).toHaveLength(1);
+
+    h.db.prepare("DELETE FROM users WHERE id = ?").run(h.userAId);
+
+    expect(ackRows()).toEqual([]);
   });
 });
 
 describe("two connections of one user", () => {
-  it("an ack on one connection does not affect the other", async () => {
+  it("an ack on one connection applies to the other connection on its next tick", async () => {
     const lateId = `overdue:${insertA("late", day(-1))}:${day(-1)}`;
     insertA("soon", day(1));
     const first = await openWithInitial();
@@ -352,7 +482,7 @@ describe("two connections of one user", () => {
     await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
 
     expect(titles((await nextBatch(first.nextMessage)).items)).toEqual(["soon"]);
-    expect(titles((await nextBatch(second.nextMessage)).items)).toEqual(["late", "soon"]);
+    expect(titles((await nextBatch(second.nextMessage)).items)).toEqual(["soon"]);
   });
 
   it("subscribe settings are independent per connection", async () => {

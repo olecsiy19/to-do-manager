@@ -41,6 +41,7 @@ interface NotificationRow {
  * Pure: reads the DB and the injected clock, never sockets or timers.
  * Overdue: status != 'done' AND due_date < today.
  * Due soon: status != 'done' AND today <= due_date <= today + 3 days.
+ * Excludes notifications the user has acked (notification_acks, same type and due date).
  * Ordering: overdue (oldest due date first), then due_soon (soonest first), ties by task id.
  */
 export function computeNotifications(
@@ -68,6 +69,13 @@ export function computeNotifications(
     where.push("t.due_date >= ? AND t.due_date <= ?");
     params.push(today, soonEnd);
   }
+  // Acked (read) notifications are hidden. The ack must match the type and due date that
+  // the notification has right now, so a changed due date or a new type notifies again.
+  where.push(`NOT EXISTS (
+      SELECT 1 FROM notification_acks a
+      WHERE a.user_id = t.user_id AND a.task_id = t.id AND a.due_date = t.due_date
+        AND a.type = (CASE WHEN t.due_date < ? THEN 'overdue' ELSE 'due_soon' END))`);
+  params.push(today);
 
   // Placeholders in textual order: SELECT (today), WHERE (params), ORDER BY (today), LIMIT.
   // Both dates are midnight, so the julianday difference is a whole number of days.

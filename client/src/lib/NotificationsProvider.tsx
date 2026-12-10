@@ -27,6 +27,12 @@ import {
 import type { ConnectionStatus } from "@/lib/notificationsTypes";
 import { countsOf, summaryMessage } from "@/lib/notificationText";
 import {
+  addPendingAcks,
+  loadPendingAcks,
+  removePendingAcks,
+  savePendingAcks,
+} from "@/lib/pendingAcks";
+import {
   parseServerMessage,
   type ClientMessage,
   type Notification,
@@ -79,6 +85,14 @@ const DETACHED_VALUE: NotificationsContextValue = {
 
 const NotificationsContext = createContext<NotificationsContextValue>(DETACHED_VALUE);
 
+/**
+ * The server sends its first batch before it reads any ack, so a refreshed page could show
+ * a notification the user already checked. Hiding the pending acks from the start prevents that.
+ */
+function initialStateWithPendingAcks(): NotificationsState {
+  return { ...createInitialState(), ackedIds: new Set(loadPendingAcks()) };
+}
+
 export function socketUrl(): string {
   const scheme = location.protocol === "https:" ? "wss" : "ws";
   return `${scheme}://${location.host}/ws`;
@@ -107,7 +121,7 @@ function subscribeMessage(state: NotificationsState): ClientMessage {
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [snapshot, setSnapshot] = useState<NotificationsState>(createInitialState);
+  const [snapshot, setSnapshot] = useState<NotificationsState>(initialStateWithPendingAcks);
   const [panelOpen, setPanelOpen] = useState(false);
 
   // The ref is the source of truth so socket handlers always see the latest state
@@ -116,6 +130,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<WebSocket | null>(null);
   const failuresRef = useRef(0);
   const firstBatchRef = useRef(true);
+  // Acks not yet confirmed by the server. Kept in localStorage so a refresh keeps them.
+  const pendingRef = useRef<string[]>(loadPendingAcks());
 
   const commit = useCallback((next: NotificationsState) => {
     stateRef.current = next;
@@ -144,6 +160,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     (ids: string[]) => {
       if (ids.length === 0) return;
       commit(ack(stateRef.current, ids));
+      // Stored before sending: if the socket is down, the next connect sends it.
+      pendingRef.current = addPendingAcks(pendingRef.current, ids);
+      savePendingAcks(pendingRef.current);
       for (const chunk of chunks(ids, ACK_CHUNK_SIZE)) {
         sendWhenConnected({ type: "ack", ids: chunk });
       }
@@ -190,10 +209,16 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         const next = withStatus(stateRef.current, "connected");
         commit(next);
         sendIfOpen(ws, subscribeMessage(next));
-        const ackedIds = [...next.ackedIds];
-        for (const chunk of chunks(ackedIds, ACK_CHUNK_SIZE)) {
+        // Unconfirmed acks go out again; the server stores them idempotently.
+        for (const chunk of chunks(pendingRef.current, ACK_CHUNK_SIZE)) {
           sendIfOpen(ws, { type: "ack", ids: chunk });
         }
+        return;
+      }
+
+      if (message.type === "acked") {
+        pendingRef.current = removePendingAcks(pendingRef.current, message.ids);
+        savePendingAcks(pendingRef.current);
         return;
       }
 
