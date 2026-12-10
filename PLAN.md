@@ -132,7 +132,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - API client, TanStack Query, login screen ("Continue with Google" / "Continue with GitHub"), protected routes, login persists across refresh, logout
     - **Done when:** the user stays logged in after a page refresh.
 
-- [ ] **4.2 (M) Layout and lists**
+- [x] **4.2 (M) Layout and lists**
     - Sidebar with lists (create, rename, delete with confirmation); below 768px the sidebar becomes a Sheet
     - **Done when:** responsive behavior is checked manually.
 
@@ -167,9 +167,6 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 - [ ] **5.2 (S) API description**
     - Endpoint table in the README (method, path, params, responses)
 
-- [ ] **5.3 (S) Docker** *(optional, cut this first if time is short)*
-    - Dockerfile/docker-compose, or a README note that it was skipped
-
 - [ ] **5.4 (S) Final pass**
     - Walk through the acceptance checklist below, fix what you find
 
@@ -186,4 +183,4 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## If time is short
 
-Cut 5.3 (Docker) and 4.7 (polish) first. Never cut tests or the README; both are required deliverables.
+Cut 4.7 (polish) first. Never cut tests or the README; both are required deliverables.

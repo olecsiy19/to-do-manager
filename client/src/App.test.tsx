@@ -25,10 +25,11 @@ function jsonResponse(body: unknown, status: number): Response {
   });
 }
 
-/** Answers GET /api/me with the given response. Other URLs are not expected in these tests. */
-function mockMe(respond: () => Response | Promise<Response>) {
+/** Answers GET /api/me with the given response and GET /api/lists with `lists`. */
+function mockMe(respond: () => Response | Promise<Response>, lists: unknown[] = []) {
   return vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
     if (input === "/api/me") return Promise.resolve(respond());
+    if (input === "/api/lists") return Promise.resolve(jsonResponse(lists, 200));
     return Promise.reject(new Error(`Unexpected fetch: ${String(input)}`));
   });
 }
@@ -53,7 +54,7 @@ describe("routing and login", () => {
     renderAt("/");
 
     expect(await screen.findByText("Continue with Google")).toBeTruthy();
-    expect(screen.queryByText("Your lists will appear here")).toBeNull();
+    expect(screen.queryByText("No lists yet")).toBeNull();
   });
 
   it("shows protected content for a logged-in user", async () => {
@@ -61,7 +62,7 @@ describe("routing and login", () => {
 
     renderAt("/");
 
-    expect(await screen.findByText("Your lists will appear here")).toBeTruthy();
+    expect(await screen.findAllByText("No lists yet")).toHaveLength(2);
     expect(screen.getByText("Ada Lovelace")).toBeTruthy();
   });
 
@@ -70,7 +71,7 @@ describe("routing and login", () => {
 
     renderAt("/login");
 
-    expect(await screen.findByText("Your lists will appear here")).toBeTruthy();
+    expect(await screen.findAllByText("No lists yet")).toHaveLength(2);
     expect(screen.queryByText("Continue with Google")).toBeNull();
   });
 
@@ -87,7 +88,7 @@ describe("routing and login", () => {
 
   it("shows 'Can't reach the server' and retries when /api/me fails", async () => {
     let calls = 0;
-    const fetchSpy = mockMe(() => {
+    mockMe(() => {
       calls += 1;
       if (calls === 1) throw new TypeError("Failed to fetch");
       return jsonResponse(USER, 200);
@@ -98,8 +99,8 @@ describe("routing and login", () => {
     expect(await screen.findByText("Can't reach the server")).toBeTruthy();
     screen.getByRole("button", { name: "Retry" }).click();
 
-    expect(await screen.findByText("Your lists will appear here")).toBeTruthy();
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(await screen.findAllByText("No lists yet")).toHaveLength(2);
+    expect(calls).toBe(2);
   });
 
   it("opens the account menu with a Sign out item", async () => {
@@ -112,5 +113,16 @@ describe("routing and login", () => {
 
     expect(await screen.findByText("Sign out")).toBeTruthy();
     expect(screen.getByText("ada@example.com")).toBeTruthy();
+  });
+
+  it("shows 'List not found' for a list id that is not in the user's lists", async () => {
+    mockMe(() => jsonResponse(USER, 200), [
+      { id: 1, name: "Groceries", createdAt: "2026-01-01T00:00:00.000Z", taskCount: 0 },
+    ]);
+
+    renderAt("/lists/999");
+
+    expect(await screen.findByText("List not found")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Go to all lists" })).toBeTruthy();
   });
 });

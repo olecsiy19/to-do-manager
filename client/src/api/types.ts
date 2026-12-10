@@ -7,3 +7,10 @@ export interface User {
   displayName: string;
   avatarUrl: string | null;
 }
+
+export interface List {
+  id: number;
+  name: string;
+  createdAt: string;
+  taskCount: number;
+}
