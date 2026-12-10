@@ -47,6 +47,11 @@ export function parseYmd(value: string): Ymd | null {
   return { year, month, day };
 }
 
+/** True only for a real calendar date in "YYYY-MM-DD" form (leap years included). */
+export function isValidYmd(value: string): boolean {
+  return parseYmd(value) !== null;
+}
+
 /** Whole days since 1970-01-01. Used only for differences between two dates. */
 function dayNumber({ year, month, day }: Ymd): number {
   return Math.round(Date.UTC(year, month - 1, day) / MS_PER_DAY);

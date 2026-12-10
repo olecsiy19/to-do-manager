@@ -140,7 +140,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Quick status change, skeleton loading state, empty state for a list with no tasks
     - **Done when:** status changes without a page reload.
 
-- [ ] **4.4 (M) Task form**
+- [x] **4.4 (M) Task form**
     - Create/edit dialog, client-side validation (title required, date format), delete
     - **Done when:** validation errors appear next to the fields.
 

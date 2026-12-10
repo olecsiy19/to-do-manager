@@ -7,7 +7,8 @@ import { App } from "@/App";
 import { createQueryClient } from "@/lib/queryClient";
 
 vi.mock("sonner", () => ({
-  toast: { error: vi.fn(), success: vi.fn() },
+  // Callable like sonner's toast(message), with the error and success helpers.
+  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }),
 }));
 
 // Fixed "today" (UTC). Only Date is faked so waitFor and query timers keep running.
@@ -120,7 +121,9 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.mocked(toast).mockClear();
   vi.mocked(toast.error).mockClear();
+  vi.mocked(toast.success).mockClear();
 });
 
 describe("list page: loading and rows", () => {
@@ -287,5 +290,426 @@ describe("list page: quick status change", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't update status"));
     const trigger = screen.getByRole("combobox", { name: "Status of Buy milk" });
     expect(trigger.textContent).toContain("To Do");
+  });
+});
+
+/** Opens a Select inside a form and picks an option, as a user would. */
+function pickOption(trigger: HTMLElement, optionName: string) {
+  fireEvent.mouseDown(trigger, { button: 0 });
+  fireEvent.click(trigger);
+  const option = screen.getByRole("option", { name: optionName });
+  fireEvent.pointerDown(option, { button: 0 });
+  fireEvent.mouseDown(option, { button: 0 });
+  fireEvent.pointerUp(option, { button: 0 });
+  fireEvent.mouseUp(option, { button: 0 });
+  fireEvent.click(option);
+}
+
+/** Opens the row's actions menu and clicks an item. */
+async function chooseRowAction(taskTitle: string, itemName: "Edit" | "Delete") {
+  fireEvent.click(screen.getByRole("button", { name: `Actions for ${taskTitle}` }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: itemName }));
+}
+
+async function openDialog(): Promise<HTMLElement> {
+  return screen.findByRole("dialog");
+}
+
+/** Records requests by "METHOD /path" and returns the bodies of the matching ones. */
+function requestsFor(spy: ReturnType<typeof mockApi>, key: string): RequestInit[] {
+  return spy.mock.calls
+    .filter(([input, init]) => `${init?.method ?? "GET"} ${String(input)}` === key)
+    .map(([, init]) => init as RequestInit);
+}
+
+describe("list page: create task", () => {
+  it("'New task' opens an empty create dialog with the defaults", async () => {
+    mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200) });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
+    const dialog = await openDialog();
+
+    expect(within(dialog).getByText("New task")).toBeTruthy();
+    expect((within(dialog).getByLabelText("Title") as HTMLInputElement).value).toBe("");
+    expect(within(dialog).getByRole("combobox", { name: "Status" }).textContent).toContain("To Do");
+    expect(within(dialog).getByRole("combobox", { name: "Priority" }).textContent).toContain("Medium");
+    expect((within(dialog).getByLabelText("Due date") as HTMLInputElement).value).toBe("");
+    expect(within(dialog).queryByRole("button", { name: "Clear" })).toBeNull();
+    expect(within(dialog).getByText("0 / 2000")).toBeTruthy();
+  });
+
+  it("submitting an empty title shows 'Title is required', focuses it, and sends nothing", async () => {
+    const api = mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
+    const dialog = await openDialog();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    expect(within(dialog).getByText("Title is required")).toBeTruthy();
+    const title = within(dialog).getByLabelText("Title");
+    expect(title.getAttribute("aria-invalid")).toBe("true");
+    expect(title.getAttribute("aria-describedby")).toBeTruthy();
+    expect(document.activeElement).toBe(title);
+    expect(requestsFor(api, "POST /api/lists/1/tasks")).toHaveLength(0);
+  });
+
+  it("re-validates a field on blur only after the first submit attempt", async () => {
+    mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200) });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
+    const dialog = await openDialog();
+    const title = within(dialog).getByLabelText("Title");
+
+    fireEvent.blur(title);
+    expect(within(dialog).queryByText("Title is required")).toBeNull();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(within(dialog).getByText("Title is required")).toBeTruthy();
+
+    fireEvent.change(title, { target: { value: "x" } });
+    expect(within(dialog).queryByText("Title is required")).toBeNull();
+
+    fireEvent.change(title, { target: { value: "   " } });
+    fireEvent.blur(title);
+    expect(within(dialog).getByText("Title is required")).toBeTruthy();
+  });
+
+  it("sends a trimmed title with the defaults and a null dueDate, then shows the new task", async () => {
+    let current = TASKS.map((row) => ({ ...row }));
+    const api = mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(current, 200),
+      "POST /api/lists/1/tasks": () => {
+        const created = task({ id: 9, listId: 1, title: "Plan trip" });
+        current = [...current, created];
+        return jsonResponse(created, 201);
+      },
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
+    const dialog = await openDialog();
+
+    fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "  Plan trip  " } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const [post] = requestsFor(api, "POST /api/lists/1/tasks");
+    expect(JSON.parse(String(post.body))).toEqual({
+      title: "Plan trip",
+      description: "",
+      status: "todo",
+      priority: "medium",
+      dueDate: null,
+    });
+    expect(await screen.findByText("Plan trip")).toBeTruthy();
+    expect(toast.success).toHaveBeenCalledWith("Task created");
+  });
+
+  it("sends every field the user chose", async () => {
+    const api = mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200),
+      "POST /api/lists/1/tasks": () => jsonResponse(task({ id: 9, title: "Plan trip" }), 201),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
+    const dialog = await openDialog();
+
+    fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "Plan trip" } });
+    fireEvent.change(within(dialog).getByLabelText("Description"), {
+      target: { value: "Pack bags" },
+    });
+    pickOption(within(dialog).getByRole("combobox", { name: "Status" }), "In Progress");
+    pickOption(within(dialog).getByRole("combobox", { name: "Priority" }), "High");
+    fireEvent.change(within(dialog).getByLabelText("Due date"), { target: { value: "2026-12-20" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(requestsFor(api, "POST /api/lists/1/tasks")).toHaveLength(1));
+    expect(JSON.parse(String(requestsFor(api, "POST /api/lists/1/tasks")[0].body))).toEqual({
+      title: "Plan trip",
+      description: "Pack bags",
+      status: "in_progress",
+      priority: "high",
+      dueDate: "2026-12-20",
+    });
+  });
+
+  it("shows a server title error under the field and keeps the dialog open", async () => {
+    mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200),
+      "POST /api/lists/1/tasks": () =>
+        jsonResponse(
+          { error: { code: "validation_error", message: "Invalid", fields: { title: "Title is taken" } } },
+          400,
+        ),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
+    const dialog = await openDialog();
+
+    fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "Dup" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    expect(await within(dialog).findByText("Title is taken")).toBeTruthy();
+    expect(within(dialog).getByLabelText("Title").getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("disables Save and shows 'Saving...' while the request is pending", async () => {
+    mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200),
+      "POST /api/lists/1/tasks": () => new Promise<Response>(() => {}),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
+    const dialog = await openDialog();
+    fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "Plan trip" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    const saving = await within(dialog).findByRole("button", { name: "Saving..." });
+    expect((saving as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("the empty state's 'New task' button opens the same dialog", async () => {
+    mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse([], 200) });
+    renderAt("/lists/1");
+    await screen.findByText("No tasks yet");
+
+    const buttons = screen.getAllByRole("button", { name: "New task" });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]);
+    expect(within(await openDialog()).getByText("New task")).toBeTruthy();
+  });
+});
+
+describe("list page: edit task", () => {
+  it("clicking the title opens the dialog pre-filled with the task", async () => {
+    mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200) });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+
+    fireEvent.click(screen.getByRole("button", { name: "Buy milk" }));
+    const dialog = await openDialog();
+
+    expect(within(dialog).getByText("Edit task")).toBeTruthy();
+    expect((within(dialog).getByLabelText("Title") as HTMLInputElement).value).toBe("Buy milk");
+    expect(within(dialog).getByRole("combobox", { name: "Priority" }).textContent).toContain("High");
+    expect((within(dialog).getByLabelText("Due date") as HTMLInputElement).value).toBe("2026-12-07");
+  });
+
+  it("changing only the priority sends a PATCH with only { priority }", async () => {
+    let current = TASKS.map((row) => ({ ...row }));
+    const api = mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(current, 200),
+      "PATCH /api/tasks/1": () => {
+        current = current.map((row) => (row.id === 1 ? { ...row, priority: "low" } : row));
+        return jsonResponse(current[0], 200);
+      },
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "Buy milk" }));
+    const dialog = await openDialog();
+
+    pickOption(within(dialog).getByRole("combobox", { name: "Priority" }), "Low");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(requestsFor(api, "PATCH /api/tasks/1")).toHaveLength(1));
+    expect(JSON.parse(String(requestsFor(api, "PATCH /api/tasks/1")[0].body))).toEqual({
+      priority: "low",
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(toast.success).toHaveBeenCalledWith("Task updated");
+  });
+
+  it("with no changes, Save closes the dialog and sends no request", async () => {
+    const api = mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200) });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "Buy milk" }));
+    const dialog = await openDialog();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(requestsFor(api, "PATCH /api/tasks/1")).toHaveLength(0);
+  });
+
+  it("clearing the due date sends { dueDate: null }", async () => {
+    const api = mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200),
+      "PATCH /api/tasks/1": () => jsonResponse(task({ id: 1, title: "Buy milk" }), 200),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "Buy milk" }));
+    const dialog = await openDialog();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Clear" }));
+    expect((within(dialog).getByLabelText("Due date") as HTMLInputElement).value).toBe("");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(requestsFor(api, "PATCH /api/tasks/1")).toHaveLength(1));
+    expect(JSON.parse(String(requestsFor(api, "PATCH /api/tasks/1")[0].body))).toEqual({
+      dueDate: null,
+    });
+  });
+
+  it("reopening for another task starts from that task's values", async () => {
+    mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200) });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+
+    fireEvent.click(screen.getByRole("button", { name: "Buy milk" }));
+    let dialog = await openDialog();
+    fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "Half typed" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "Write report" }));
+    dialog = await openDialog();
+    expect((within(dialog).getByLabelText("Title") as HTMLInputElement).value).toBe("Write report");
+  });
+
+  it("a server title error on save is shown under the field", async () => {
+    mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200),
+      "PATCH /api/tasks/1": () =>
+        jsonResponse(
+          { error: { code: "validation_error", message: "Invalid", fields: { title: "Too long" } } },
+          400,
+        ),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    fireEvent.click(screen.getByRole("button", { name: "Buy milk" }));
+    const dialog = await openDialog();
+    fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "Renamed" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    expect(await within(dialog).findByText("Too long")).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("list page: delete task", () => {
+  it("asks for confirmation, sends DELETE, and removes the row after the refetch", async () => {
+    let current = TASKS.map((row) => ({ ...row }));
+    const api = mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(current, 200),
+      "DELETE /api/tasks/1": () => {
+        current = current.filter((row) => row.id !== 1);
+        return new Response(null, { status: 204 });
+      },
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+
+    await chooseRowAction("Buy milk", "Delete");
+    const dialog = await openDialog();
+    expect(within(dialog).getByText('Delete "Buy milk"?')).toBeTruthy();
+    expect(within(dialog).getByText("This can't be undone.")).toBeTruthy();
+    expect(requestsFor(api, "DELETE /api/tasks/1")).toHaveLength(0);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => expect(screen.queryByText("Buy milk")).toBeNull());
+    expect(requestsFor(api, "DELETE /api/tasks/1")).toHaveLength(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(toast.success).toHaveBeenCalledWith("Task deleted");
+  });
+
+  it("Cancel closes the confirmation without deleting", async () => {
+    const api = mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200) });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+
+    await chooseRowAction("Buy milk", "Delete");
+    fireEvent.click(within(await openDialog()).getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(requestsFor(api, "DELETE /api/tasks/1")).toHaveLength(0);
+  });
+
+  it("a 404 shows the neutral toast, refreshes the tasks, and closes the dialog", async () => {
+    let taskFetches = 0;
+    mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => {
+        taskFetches += 1;
+        return jsonResponse(TASKS, 200);
+      },
+      "DELETE /api/tasks/1": () =>
+        jsonResponse({ error: { code: "not_found", message: "Not found" } }, 404),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+    const fetchesBefore = taskFetches;
+
+    await chooseRowAction("Buy milk", "Delete");
+    fireEvent.click(within(await openDialog()).getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("Task no longer exists"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(taskFetches).toBeGreaterThan(fetchesBefore);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+});
+
+describe("list page: row status select and actions", () => {
+  it("changing a row's status does not open the edit dialog", async () => {
+    const api = mockApi({
+      "GET /api/me": ME,
+      "GET /api/lists": LISTS,
+      "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200),
+      "PATCH /api/tasks/1": () => jsonResponse({ ...TASKS[0], status: "done" }, 200),
+    });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+
+    chooseStatus("Buy milk", "Done");
+
+    await waitFor(() => expect(requestsFor(api, "PATCH /api/tasks/1")).toHaveLength(1));
+    await waitFor(() => expect(toast.error).not.toHaveBeenCalled());
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("the actions menu offers Edit and Delete", async () => {
+    mockApi({ "GET /api/me": ME, "GET /api/lists": LISTS, "GET /api/lists/1/tasks": () => jsonResponse(TASKS, 200) });
+    renderAt("/lists/1");
+    await screen.findByText("Buy milk");
+
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Buy milk" }));
+    expect(await screen.findByRole("menuitem", { name: "Edit" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBeTruthy();
   });
 });
