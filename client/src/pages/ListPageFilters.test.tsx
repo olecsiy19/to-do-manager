@@ -108,6 +108,11 @@ function searchBox(): HTMLInputElement {
   return screen.getByRole("searchbox", { name: "Search tasks" }) as HTMLInputElement;
 }
 
+// The filter bar's icon button. The empty state has its own "Clear filters" button.
+function headerClearButton(): HTMLButtonElement {
+  return screen.getAllByRole("button", { name: "Clear filters" })[0] as HTMLButtonElement;
+}
+
 /** Opens a filter select and picks an option, as a user would. */
 function pickFilter(label: string, optionName: string) {
   const trigger = screen.getByRole("combobox", { name: label });
@@ -149,7 +154,7 @@ describe("list filters: URL and requests", () => {
     expect(await screen.findByText("Buy milk")).toBeTruthy();
     expect(lastTaskRequest(spy)).toBe("");
     expect(selectText("Filter by status")).toContain("All statuses");
-    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+    expect(headerClearButton().disabled).toBe(true);
   });
 
   it("each select adds its own param, combinations are sent together, and 'All' removes the param", async () => {
@@ -177,15 +182,16 @@ describe("list filters: URL and requests", () => {
     renderAt("/lists/1?q=milk&status=done");
     await waitFor(() => expect(lastTaskRequest(spy)).toBe("q=milk&status=done"));
 
-    // The header button comes first in the page; the empty state has its own copy.
-    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+    // The header button is enabled while filters are active.
+    expect(headerClearButton().disabled).toBe(false);
+    fireEvent.click(headerClearButton());
 
     expect(await screen.findByText("Buy milk")).toBeTruthy();
     expect(lastTaskRequest(spy)).toBe("");
     expect(currentSearch).toBe("");
     expect(searchBox().value).toBe("");
     expect(selectText("Filter by status")).toContain("All statuses");
-    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+    expect(headerClearButton().disabled).toBe(true);
   });
 
   it("keeps the rows on screen while a new filter loads instead of showing skeletons", async () => {
@@ -213,7 +219,7 @@ describe("list filters: URL and requests", () => {
     await waitFor(() => expect(lastTaskRequest(spy)).toBe("status=done"));
     expect(await screen.findByText("1 of 4 tasks")).toBeTruthy();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+    fireEvent.click(headerClearButton());
     await waitFor(() => expect(lastTaskRequest(spy)).toBe(""));
     expect(await screen.findByText("4 tasks")).toBeTruthy();
   });
@@ -244,7 +250,7 @@ describe("list filters: empty states", () => {
 
     expect(await screen.findByText("No tasks yet")).toBeTruthy();
     expect(screen.queryByText("No matching tasks")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+    expect(headerClearButton().disabled).toBe(true);
     // The header button and the empty state's button both open the create dialog.
     expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(2);
   });

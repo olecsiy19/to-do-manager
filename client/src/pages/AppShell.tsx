@@ -93,8 +93,8 @@ export function AppShell() {
   const outletContext: AppShellOutletContext = { openCreateList: openCreate };
 
   return (
-    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-      <div className="flex h-screen flex-col">
+    <div className="flex h-screen flex-col">
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <SheetTrigger
@@ -138,7 +138,13 @@ export function AppShell() {
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1">
+        <SheetContent side="left">
+          <SheetTitle className="sr-only">Lists</SheetTitle>
+          <ListsSidebar {...sidebarHandlers} onNavigate={closeSheet} />
+        </SheetContent>
+      </Sheet>
+
+      <div className="flex min-h-0 flex-1">
           <aside aria-label="Lists" className="hidden w-70 shrink-0 border-r border-border md:flex">
             <ListsSidebar {...sidebarHandlers} />
           </aside>
@@ -149,11 +155,6 @@ export function AppShell() {
             </div>
           </main>
         </div>
-
-        <SheetContent side="left">
-          <SheetTitle className="sr-only">Lists</SheetTitle>
-          <ListsSidebar {...sidebarHandlers} onNavigate={closeSheet} />
-        </SheetContent>
 
         <NotificationsPanel />
 
@@ -169,7 +170,6 @@ export function AppShell() {
         {deleteTarget ? (
           <DeleteListDialog open={deleteOpen} onOpenChange={setDeleteOpen} list={deleteTarget} />
         ) : null}
-      </div>
-    </Sheet>
+    </div>
   );
 }

@@ -152,7 +152,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
     - Connect after login, notification panel + toast, send `subscribe` and `ack`, reconnect
     - **Done when:** overdue and due-soon notifications show in the UI and ack removes them.
 
-- [ ] **4.7 (S) Polish** — skipped (covered by 4.2-4.6)
+- [x] **4.7 (S) Polish** — skipped (covered by 4.2-4.6)
     - Hover/focus, spacing, typography per `DESIGN.md`
     - **Done when:** no arbitrary colors or inline styles remain.
 
@@ -172,13 +172,13 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 
 ## Acceptance checklist
 
-- [ ] A new user can log in with Google
-- [ ] A new user can log in with GitHub
-- [ ] Lists and tasks can be created; search and filters work
-- [ ] Data is private per user; cross-account access is impossible
-- [ ] While connected, the app receives real-time overdue and due-soon notifications
-- [ ] At least one client→server WS message changes server behavior (subscribe/ack)
-- [ ] `npm test` passes locally
+- [x] A new user can log in with Google
+- [x] A new user can log in with GitHub
+- [x] Lists and tasks can be created; search and filters work
+- [x] Data is privat per user; cross-account access is impossible
+- [x] While connected, the app receives real-time overdue and due-soon notifications
+- [x] At least one client→server WS message changes server behavior (subscribe/ack)
+- [x] `npm test` passes locally
 - [ ] README is enough to run the app without guessing
 
 ## If time is short

@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { FilterX, Search, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { TaskFilters as TaskFilterState } from "@/api/tasks";
 import { Button } from "@/components/ui/button";
@@ -101,7 +101,7 @@ export function TaskFilters({ filters, onChange, onClear, resetToken }: TaskFilt
     }
   }
 
-  const showClear = hasActiveFilters(filters) || text !== "";
+  const canClear = hasActiveFilters(filters) || text !== "";
 
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -192,11 +192,18 @@ export function TaskFilters({ filters, onChange, onClear, resetToken }: TaskFilt
         </Select>
       </div>
 
-      {showClear ? (
-        <Button variant="ghost" onClick={onClear} className="self-start md:shrink-0 md:self-auto">
-          Clear filters
-        </Button>
-      ) : null}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Clear filters"
+        title="Clear filters"
+        disabled={!canClear}
+        onClick={onClear}
+        className="self-start md:shrink-0 md:self-auto"
+      >
+        <FilterX aria-hidden="true" />
+      </Button>
     </div>
   );
 }

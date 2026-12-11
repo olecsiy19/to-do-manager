@@ -82,9 +82,7 @@ export function ListsSidebar({ onCreate, onRename, onDelete, onNavigate }: Lists
                 className={buttonVariants({
                   variant: "ghost",
                   size: "icon-sm",
-                  className:
-                    "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 aria-expanded:opacity-100",
-                })}
+                  })}
               >
                 <Ellipsis aria-hidden="true" />
               </DropdownMenuTrigger>
