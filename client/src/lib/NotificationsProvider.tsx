@@ -41,6 +41,8 @@ import {
 
 /** WebSocket.OPEN. Compared as a number so a stubbed WebSocket in tests works too. */
 const SOCKET_OPEN = 1;
+/** WebSocket.CONNECTING, as a number for the same reason. */
+const SOCKET_CONNECTING = 0;
 const ACK_CHUNK_SIZE = 100;
 /** More new items than this in one batch become one summary toast. */
 const INLINE_TOAST_LIMIT = 3;
@@ -269,7 +271,16 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     return () => {
       disposed = true;
       if (timer !== null) clearTimeout(timer);
-      if (current) current.close();
+      if (current) {
+        const ws = current;
+        if (ws.readyState === SOCKET_CONNECTING) {
+          // Closing during the handshake makes browsers log "closed before the connection
+          // is established" (StrictMode hits this on every mount). Close once it opens instead.
+          ws.onopen = () => ws.close();
+        } else {
+          ws.close();
+        }
+      }
       current = null;
       socketRef.current = null;
     };

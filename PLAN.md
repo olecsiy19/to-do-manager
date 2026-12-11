@@ -167,7 +167,7 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 - [x] **5.2 (S) API description**
     - Endpoint table in the README (method, path, params, responses)
 
-- [ ] **5.4 (S) Final pass**
+- [x] **5.4 (S) Final pass**
     - Walk through the acceptance checklist below, fix what you find
 
 ## Acceptance checklist
@@ -179,8 +179,4 @@ Local-run full-stack MVP. Model: Haiku 5.5.
 - [x] While connected, the app receives real-time overdue and due-soon notifications
 - [x] At least one client→server WS message changes server behavior (subscribe/ack)
 - [x] `npm test` passes locally
-- [ ] README is enough to run the app without guessing
-
-## If time is short
-
-Cut 4.7 (polish) first. Never cut tests or the README; both are required deliverables.
+- [x] README is enough to run the app without guessing

@@ -366,7 +366,12 @@ describe("NotificationsProvider: reconnect", () => {
 
     expect(FakeWebSocket.instances).toHaveLength(2);
     const [closed, live] = FakeWebSocket.instances;
-    expect(closed?.close).toHaveBeenCalled();
+    expect(closed?.close).not.toHaveBeenCalled();
+    expect(live?.close).not.toHaveBeenCalled();
+
+    // The discarded socket closes once its handshake finishes, not while it is connecting.
+    act(() => closed?.emitOpen());
+    expect(closed?.close).toHaveBeenCalledTimes(1);
     expect(live?.close).not.toHaveBeenCalled();
   });
 });
