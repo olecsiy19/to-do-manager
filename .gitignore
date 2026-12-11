@@ -2,3 +2,5 @@
 node_modules
 *.db
 dist
+*.db-shm
+*.db-wal
