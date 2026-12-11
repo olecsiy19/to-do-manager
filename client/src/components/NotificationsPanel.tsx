@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import { DUE_TONE_CLASSES } from "@/components/TaskRow";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { dueLabelFromDays } from "@/lib/dates";
@@ -14,13 +12,6 @@ import { cn } from "@/lib/utils";
 import type { Notification, NotificationType } from "@/lib/wsMessages";
 
 const TYPE_ORDER: NotificationType[] = ["overdue", "due_soon"];
-
-const INTERVAL_OPTIONS = [
-  { seconds: 15, label: "15 s" },
-  { seconds: 30, label: "30 s" },
-  { seconds: 60, label: "1 min" },
-  { seconds: 300, label: "5 min" },
-] as const;
 
 function toggleType(types: NotificationType[], type: NotificationType): NotificationType[] {
   const enabled = types.includes(type) ? types.filter((t) => t !== type) : [...types, type];
@@ -103,7 +94,6 @@ export function NotificationsPanel() {
   const overdue = items.filter((item) => item.type === "overdue");
   const dueSoon = items.filter((item) => item.type === "due_soon");
   const bothOff = preferences.types.length === 0;
-  const interval = INTERVAL_OPTIONS.find((option) => option.seconds === preferences.intervalSec);
   const closePanel = () => setPanelOpen(false);
 
   return (
@@ -141,29 +131,6 @@ export function NotificationsPanel() {
                 </Button>
               );
             })}
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="notifications-interval">Check every</Label>
-            <Select
-              value={String(preferences.intervalSec)}
-              onValueChange={(value) => {
-                const option = INTERVAL_OPTIONS.find((o) => String(o.seconds) === value);
-                if (option && option.seconds !== preferences.intervalSec) {
-                  setPreferences({ intervalSec: option.seconds });
-                }
-              }}
-            >
-              <SelectTrigger id="notifications-interval" size="sm">
-                <span>{interval?.label ?? ""}</span>
-              </SelectTrigger>
-              <SelectContent>
-                {INTERVAL_OPTIONS.map((option) => (
-                  <SelectItem key={option.seconds} value={String(option.seconds)}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
         </section>
 

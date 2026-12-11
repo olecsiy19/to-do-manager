@@ -11,7 +11,7 @@ export interface NotificationPreferences {
 
 export const DEFAULT_PREFERENCES: NotificationPreferences = {
   types: ["overdue", "due_soon"],
-  intervalSec: 60,
+  intervalSec: 15,
 };
 
 export interface NotificationsState {

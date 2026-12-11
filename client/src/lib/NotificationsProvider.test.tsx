@@ -96,7 +96,7 @@ describe("NotificationsProvider: protocol", () => {
 
     act(() => ws.emitMessage(CONNECTED));
     expect(sentMessages(ws)).toEqual([
-      { type: "subscribe", types: ["overdue", "due_soon"], intervalSec: 60 },
+      { type: "subscribe", types: ["overdue", "due_soon"], intervalSec: 15 },
     ]);
   });
 
@@ -121,7 +121,7 @@ describe("NotificationsProvider: protocol", () => {
 
     const second = connect(FakeWebSocket.latest());
     expect(sentMessages(second)).toEqual([
-      { type: "subscribe", types: ["overdue", "due_soon"], intervalSec: 60 },
+      { type: "subscribe", types: ["overdue", "due_soon"], intervalSec: 15 },
       { type: "ack", ids: ["o1"] },
     ]);
   });
@@ -280,7 +280,7 @@ describe("NotificationsProvider: preferences", () => {
     expect(sentOfType(ws, "subscribe")).toContainEqual({
       type: "subscribe",
       types: ["due_soon"],
-      intervalSec: 60,
+      intervalSec: 15,
     });
 
     act(() => api().setPreferences({ intervalSec: 300 }));

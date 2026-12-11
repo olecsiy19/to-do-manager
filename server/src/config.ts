@@ -28,7 +28,7 @@ export interface AppConfig {
 }
 
 export const DEFAULT_APP_URL = "http://localhost:5173";
-export const DEFAULT_NOTIFY_INTERVAL_MS = 60_000;
+export const DEFAULT_NOTIFY_INTERVAL_MS = 15_000;
 
 /** Config with no env applied: Google and GitHub disabled, default provider URLs. */
 export const DEFAULT_CONFIG: AppConfig = {

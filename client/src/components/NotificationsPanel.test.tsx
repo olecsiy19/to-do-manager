@@ -124,13 +124,13 @@ describe("NotificationsPanel", () => {
     expect(within(dialog).getByText("All notification types are turned off")).toBeTruthy();
   });
 
-  it("shows both types on and a 1 min interval by default", async () => {
+  it("shows both types on and no interval control", async () => {
     connectWith(item("o1"));
     const dialog = await openPanel(1);
 
     expect(within(dialog).getByRole("button", { name: "Overdue" }).getAttribute("aria-pressed")).toBe("true");
     expect(within(dialog).getByRole("button", { name: "Due soon" }).getAttribute("aria-pressed")).toBe("true");
-    expect(within(dialog).getByRole("combobox").textContent).toContain("1 min");
+    expect(within(dialog).queryByRole("combobox")).toBeNull();
   });
 
   it("shows skeleton rows until the first batch arrives", async () => {

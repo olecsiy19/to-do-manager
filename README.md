@@ -139,7 +139,7 @@ The server reads these from `.env` in the repository root, through `process.load
 | `PORT` | No | `3000` | Port for the backend. The backend listens on `127.0.0.1`. |
 | `DB_PATH` | No | `./data/app.db` | SQLite file. A relative path is resolved from the directory the process runs in (see [Limitations](#limitations)). The directory is created if missing. |
 | `SESSION_SECRET` | Yes | none | Secret used to sign the session and OAuth state cookies. The server refuses to start without it. Generate with `openssl rand -hex 32`. |
-| `NOTIFY_INTERVAL_SECONDS` | No | `60` | How often each WebSocket connection re-checks due dates, in seconds. An empty, non-numeric or non-positive value falls back to 60. |
+| `NOTIFY_INTERVAL_SECONDS` | No | `15` | How often each WebSocket connection re-checks due dates, in seconds. An empty, non-numeric or non-positive value falls back to 15. |
 
 Optional provider URL overrides. They are not in `.env.example`. They default to the real provider endpoints and exist so tests can point at a local mock:
 
@@ -167,7 +167,7 @@ APP_URL=http://localhost:5173
 PORT=3000
 DB_PATH=./data/app.db
 SESSION_SECRET=<output of openssl rand -hex 32>
-NOTIFY_INTERVAL_SECONDS=60
+NOTIFY_INTERVAL_SECONDS=15
 ```
 
 ## Configure Google OAuth credentials
@@ -269,7 +269,7 @@ Each open WebSocket connection gets its own notifier. The rules are the same for
 | `due_soon` | `status != done` and `today <= due_date <= today + 3` (both ends inclusive) |
 
 - **On connect**, the server sends the initial batch right after `connected`. The initial batch is sent even when it is empty.
-- **Periodic checks** run every `NOTIFY_INTERVAL_SECONDS` (default 60) while the connection is open. A periodic batch is sent only when it is non-empty.
+- **Periodic checks** run every `NOTIFY_INTERVAL_SECONDS` (default 15) while the connection is open. A periodic batch is sent only when it is non-empty.
 - **Each batch is the full current set** of notifications for the connection, not a diff. The client deduplicates by `id`.
 - **Limit:** at most 100 items per batch. Overdue items come first (oldest due date first), then due-soon items (soonest first), with ties by task id.
 - **Id format:** `<type>:<taskId>:<dueDate>`, for example `overdue:12:2026-12-08`. The id changes when the type or the due date changes.

@@ -179,7 +179,7 @@ describe("subscribe", () => {
     expect(titles(initial.items)).toEqual(["late", "soon"]);
 
     const reply = await send(ws, nextMessage, { type: "subscribe", types: ["due_soon"] });
-    expect(reply).toEqual({ type: "subscribed", types: ["due_soon"], intervalSec: 60 });
+    expect(reply).toEqual({ type: "subscribed", types: ["due_soon"], intervalSec: 15 });
     expect(titles((await nextBatch(nextMessage)).items)).toEqual(["soon"]);
 
     await vi.advanceTimersByTimeAsync(DEFAULT_INTERVAL_MS);
@@ -193,7 +193,7 @@ describe("subscribe", () => {
     expect(await send(ws, nextMessage, { type: "subscribe", types: [] })).toEqual({
       type: "subscribed",
       types: [],
-      intervalSec: 60,
+      intervalSec: 15,
     });
     expect(await nextBatch(nextMessage)).toMatchObject({ type: "notifications", items: [] });
 
